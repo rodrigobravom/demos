@@ -1,20 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { MESSAGES } from "../../src/lib/messages";
+import { chooseFile, expectNoHorizontalScroll, openMenu } from "../helpers/e2e-actions";
 import { loginViaMagicLink } from "../helpers/e2e-login";
-
-async function expectNoHorizontalScroll(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-}
-
-async function chooseFile(page: Page, file: string) {
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "+ Enviar" }).click();
-  await (await chooser).setFiles(file);
-}
-
-async function openMenu(page: Page, title: string) {
-  await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Mais opções" }).click();
-}
 
 test("enviar, renomear, mover para projeto e excluir", async ({ page }) => {
   test.setTimeout(120_000);

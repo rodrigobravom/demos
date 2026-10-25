@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { ownerPlayable } from "@/components/player/playable";
+import { usePlayer } from "@/components/player/PlayerProvider";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { buttonStyles, Modal } from "@/components/ui/Modal";
@@ -20,6 +22,7 @@ export default function ProjetoPage() {
   const uploader = useUploader({ projectId: id });
   const uploading = Object.keys(uploader.progress).length > 0;
   const { tracks, projects, reload } = useTracks({ projectId: id }, uploading);
+  const player = usePlayer();
   const project = projects.find((p) => p.id === id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [name, setName] = useState("");
@@ -94,6 +97,8 @@ export default function ProjetoPage() {
           emptyText="Nenhuma faixa neste projeto ainda."
           onChange={reload}
           onRetryUpload={uploader.retryUpload}
+          onPlay={(i) => player.playQueue(tracks.map(ownerPlayable), i)}
+          currentTrackId={player.current?.id}
           onReorder={reorder}
         />
       )}

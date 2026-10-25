@@ -2,6 +2,8 @@
 
 import { useDeferredValue, useState } from "react";
 import { StorageBar } from "@/components/StorageBar";
+import { ownerPlayable } from "@/components/player/playable";
+import { usePlayer } from "@/components/player/PlayerProvider";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { UploadButton } from "@/components/upload/UploadButton";
@@ -14,6 +16,7 @@ export default function BibliotecaPage() {
   const uploader = useUploader();
   const uploading = Object.keys(uploader.progress).length > 0;
   const { tracks, projects, reload } = useTracks({ q }, uploading);
+  const player = usePlayer();
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
@@ -39,6 +42,8 @@ export default function BibliotecaPage() {
           emptyText={q ? "Nenhuma demo com esse nome." : "Nenhuma demo ainda. Toque em + Enviar para começar."}
           onChange={reload}
           onRetryUpload={uploader.retryUpload}
+          onPlay={(i) => player.playQueue(tracks.map(ownerPlayable), i)}
+          currentTrackId={player.current?.id}
         />
       )}
     </main>
