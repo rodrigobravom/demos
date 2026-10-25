@@ -1,6 +1,26 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/tracks/schedule", () => ({ scheduleProcessing: vi.fn() }));
+// Permite simular uma falha do banco na próxima chamada de finalize_upload (ex.: função ausente).
+const rpcFailure = vi.hoisted(() => ({ next: null as { message: string } | null }));
+vi.mock("@/lib/auth", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/auth")>();
+  return {
+    ...actual,
+    requireUser: async (req: Request) => {
+      const auth = await actual.requireUser(req);
+      const error = rpcFailure.next;
+      if (auth instanceof Response || !error) return auth;
+      rpcFailure.next = null;
+      const rpc = auth.supabase.rpc.bind(auth.supabase);
+      auth.supabase.rpc = ((fn: string, ...rest: unknown[]) =>
+        fn === "finalize_upload"
+          ? Promise.resolve({ data: null, error })
+          : (rpc as (...args: unknown[]) => unknown)(fn, ...rest)) as typeof auth.supabase.rpc;
+      return auth;
+    },
+  };
+});
 vi.mock("@/lib/storage/r2", async (importActual) => {
   const actual = await importActual<typeof import("@/lib/storage/r2")>();
   return { ...actual, headObject: vi.fn(actual.headObject) };
@@ -127,6 +147,24 @@ describe("POST /api/tracks/:id/complete", () => {
     const b = await createTestUser();
     const { json } = await ask(a, { filename: "beat.wav", size: 10, mimeType: "audio/wav" });
     expect((await completeReq(b, json.track.id)).status).toBe(404);
+  });
+
+  test("falha inesperada do banco dá 500 com o motivo no log, e a faixa pode ser enviada de novo", async () => {
+    const u = await createTestUser();
+    const { json } = await ask(u, { filename: "beat.wav", size: 1000, mimeType: "audio/wav" });
+    await put(json.uploadUrl, json.contentType, 1000);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const failure = { message: "Could not find the function public.finalize_upload(p_real_size, p_track_id)" };
+    rpcFailure.next = failure;
+    const res = await completeReq(u, json.track.id);
+    expect(res.status).toBe(500);
+    const { error } = await res.json();
+    expect(error.code).toBe("internal_error");
+    expect(error.message).toBe("Não foi possível confirmar o envio. Tente de novo.");
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining(json.track.id), failure);
+    logged.mockRestore();
+    const { data: track } = await adminClient().from("tracks").select().eq("id", json.track.id).single();
+    expect(track.status).toBe("uploading");
   });
 });
 

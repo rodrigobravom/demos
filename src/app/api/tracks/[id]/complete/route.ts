@@ -51,6 +51,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const limit = Number(profile?.storage_limit_bytes ?? 0);
     return reject(track.id, stagingKey, apiError(413, "quota_exceeded", MESSAGES.quotaExceeded(limit)));
   }
+  if (error && !error.message.includes("invalid_state")) {
+    // Ex.: função do banco ausente. A faixa continua "uploading" e o "Tentar de novo" funciona.
+    console.error(`Falha ao confirmar o envio de ${track.id}:`, error);
+    return apiError(500, "internal_error", "Não foi possível confirmar o envio. Tente de novo.");
+  }
   if (error || !finalized) return apiError(409, "invalid_state", "Este envio já foi concluído.");
 
   try {

@@ -45,6 +45,9 @@ Nenhuma dessas chaves vai no código: elas entram só nas configurações da Ver
    npx supabase link --project-ref SEU_PROJECT_REF   # o "ref" aparece na URL do painel do projeto
    npx supabase db push
    ```
+   Sem terminal? No painel, em **SQL Editor**, rode **os dois** arquivos de `supabase/migrations/`, um de cada vez
+   e na ordem (`...0001_schema.sql`, depois `...0002_finalize_upload_and_delete.sql`). Sem o segundo, o envio chega
+   a 100% e não é confirmado.
 4. Em **Authentication → URL Configuration**:
    - **Site URL**: o endereço do site (ex.: `https://demos.vercel.app`)
    - **Redirect URLs**: adicione `https://SEU-DOMINIO/auth/callback**`

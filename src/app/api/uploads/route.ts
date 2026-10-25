@@ -40,6 +40,7 @@ export async function POST(req: Request) {
     if (error.message.includes("project_not_found")) {
       return apiError(404, "project_not_found", "Projeto não encontrado.");
     }
+    console.error("Falha ao iniciar o envio:", error);
     return apiError(500, "internal_error", "Não foi possível iniciar o envio.");
   }
 
