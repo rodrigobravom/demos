@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from "vitest";
+import { generateShareToken } from "@/lib/tokens";
 import { adminClient, createTestUser, setStorageLimit, userClient, type TestUser } from "../helpers/users";
 
 async function createUpload(user: TestUser, size: number, projectId?: string) {
@@ -118,14 +119,14 @@ describe("isolamento entre usuários (RLS)", () => {
     const trackB = (await createUpload(b, 10)).data;
     const { error } = await userClient(a.accessToken)
       .from("share_links")
-      .insert({ token: "a".repeat(22), track_id: trackB.id });
+      .insert({ token: generateShareToken(), track_id: trackB.id });
     expect(error).not.toBeNull();
   });
 
   test("um link por faixa", async () => {
     const db = userClient(a.accessToken);
-    expect((await db.from("share_links").insert({ token: "b".repeat(22), track_id: trackA.id })).error).toBeNull();
-    const second = await db.from("share_links").insert({ token: "c".repeat(22), track_id: trackA.id });
+    expect((await db.from("share_links").insert({ token: generateShareToken(), track_id: trackA.id })).error).toBeNull();
+    const second = await db.from("share_links").insert({ token: generateShareToken(), track_id: trackA.id });
     expect(second.error?.code).toBe("23505");
   });
 
