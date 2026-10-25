@@ -35,4 +35,5 @@ NEXT_PUBLIC_CONTACT_EMAIL=contato@example.com
 ENV
 done
 
+node scripts/setup-bucket.mjs
 echo "Serviços prontos. Variáveis em .env.local e .env.test."

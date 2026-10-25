@@ -1,7 +1,46 @@
+"use client";
+
+import { useDeferredValue, useState } from "react";
+import { StorageBar } from "@/components/StorageBar";
+import { TrackList } from "@/components/tracks/TrackList";
+import { useTracks } from "@/components/tracks/useTracks";
+import { UploadButton } from "@/components/upload/UploadButton";
+import { useUploader } from "@/components/upload/useUploader";
+import { buttonStyles } from "@/components/ui/Modal";
+
 export default function BibliotecaPage() {
+  const [search, setSearch] = useState("");
+  const q = useDeferredValue(search.trim());
+  const uploader = useUploader();
+  const uploading = Object.keys(uploader.progress).length > 0;
+  const { tracks, projects, reload } = useTracks({ q }, uploading);
+
   return (
-    <main className="px-4 py-6">
-      <h1 className="text-2xl font-bold">Biblioteca</h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Biblioteca</h1>
+        <UploadButton onFiles={uploader.upload} />
+      </header>
+      <StorageBar />
+      <input
+        type="search"
+        placeholder="Buscar demos"
+        aria-label="Buscar demos"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className={buttonStyles.input}
+      />
+      {tracks && (
+        <TrackList
+          tracks={tracks}
+          projects={projects}
+          progress={uploader.progress}
+          showProject
+          emptyText={q ? "Nenhuma demo com esse nome." : "Nenhuma demo ainda. Toque em + Enviar para começar."}
+          onChange={reload}
+          onRetryUpload={uploader.retryUpload}
+        />
+      )}
     </main>
   );
 }
