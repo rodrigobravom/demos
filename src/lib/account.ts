@@ -5,6 +5,7 @@ import { adminClient } from "./supabase/admin";
 export async function deleteAccount(userId: string): Promise<void> {
   await deletePrefix(`originals/${userId}/`);
   await deletePrefix(`previews/${userId}/`);
+  await deletePrefix(`uploads/${userId}/`);
   const { error } = await adminClient().auth.admin.deleteUser(userId);
   if (error) throw error;
 }

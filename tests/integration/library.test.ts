@@ -6,7 +6,7 @@ import { GET as download } from "@/app/api/tracks/[id]/download/route";
 import { GET as listProjects, POST as createProject } from "@/app/api/projects/route";
 import { DELETE as deleteProject, PATCH as patchProject } from "@/app/api/projects/[id]/route";
 import { POST as reorder } from "@/app/api/projects/[id]/reorder/route";
-import { headObject } from "@/lib/storage/r2";
+import { headObject, presignPut, storageKeys } from "@/lib/storage/r2";
 import { authed, ctx } from "../helpers/api";
 import { seedProject, seedTrack } from "../helpers/seed";
 import { createTestUser, type TestUser } from "../helpers/users";
@@ -61,6 +61,21 @@ describe("faixas", () => {
     expect(await headObject(t.original_key)).toBeNull();
     expect(await headObject(t.preview_key!)).toBeNull();
     expect(await titles(u)).toEqual([]);
+  });
+
+  test("excluir durante a conversão também apaga o MP3 que acabou de ser gerado", async () => {
+    const u = await createTestUser();
+    const t = await seedTrack(u, { status: "processing" });
+    const previewKey = storageKeys.preview(u.id, t.id);
+    await fetch(await presignPut(previewKey, "audio/mpeg", 60), {
+      method: "PUT",
+      body: "mp3",
+      headers: { "Content-Type": "audio/mpeg" },
+    });
+    const res = await deleteTrack(authed(`/api/tracks/${t.id}`, u.accessToken, { method: "DELETE" }), ctx({ id: t.id }));
+    expect(res.status).toBe(204);
+    expect(await headObject(previewKey)).toBeNull();
+    expect(await headObject(t.original_key)).toBeNull();
   });
 
   test("tocar faixa em processamento usa o original", async () => {

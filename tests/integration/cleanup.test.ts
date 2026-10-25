@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { GET as cron } from "@/app/api/cron/cleanup/route";
-import { headObject } from "@/lib/storage/r2";
+import { headObject, presignPut } from "@/lib/storage/r2";
 import { cleanup } from "@/lib/tracks/cleanup";
 import { seedTrack } from "../helpers/seed";
 import { adminClient, createTestUser } from "../helpers/users";
@@ -29,6 +29,16 @@ test("remove envios abandonados há mais de 24 h e marca conversões travadas co
   expect((await status(recentUpload.id))?.status).toBe("uploading");
   expect(await status(stuck.id)).toEqual({ status: "failed", failure_reason: "processing_error" });
   expect((await status(recentProcessing.id))?.status).toBe("processing");
+});
+
+test("apaga envios temporários (uploads/) com mais de 24 h", async () => {
+  const key = `uploads/${crypto.randomUUID()}/x.wav`;
+  await fetch(await presignPut(key, "audio/wav", 60), { method: "PUT", body: "x", headers: { "Content-Type": "audio/wav" } });
+  await cleanup(new Date());
+  expect(await headObject(key)).not.toBeNull();
+  const result = await cleanup(new Date(Date.now() + 25 * HOUR));
+  expect(result.removedStaging).toBeGreaterThanOrEqual(1);
+  expect(await headObject(key)).toBeNull();
 });
 
 test("rota do cron exige o segredo", async () => {

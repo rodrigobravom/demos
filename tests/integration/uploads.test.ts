@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/tracks/schedule", () => ({ scheduleProcessing: vi.fn() }));
+vi.mock("@/lib/storage/r2", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/storage/r2")>();
+  return { ...actual, headObject: vi.fn(actual.headObject) };
+});
 
 import { POST as requestUpload } from "@/app/api/uploads/route";
 import { POST as complete } from "@/app/api/tracks/[id]/complete/route";
 import { POST as retry } from "@/app/api/tracks/[id]/retry/route";
-import { headObject } from "@/lib/storage/r2";
+import { headObject, presignGet, storageKeys } from "@/lib/storage/r2";
 import { scheduleProcessing } from "@/lib/tracks/schedule";
 import { authed, body, ctx } from "../helpers/api";
 import { adminClient, createTestUser, setStorageLimit, type TestUser } from "../helpers/users";
@@ -89,7 +93,33 @@ describe("POST /api/tracks/:id/complete", () => {
     expect(res.status).toBe(413);
     const { data: track } = await adminClient().from("tracks").select().eq("id", json.track.id).single();
     expect(await headObject(track.original_key)).toBeNull();
+    expect(await headObject(storageKeys.staging(u.id, track.id, "wav"))).toBeNull();
     expect(track.status).toBe("failed");
+  });
+
+  test("arquivo real acima de 200 MB é recusado mesmo declarando menos", async () => {
+    const u = await createTestUser();
+    const { json } = await ask(u, { filename: "beat.wav", size: 100, mimeType: "audio/wav" });
+    await put(json.uploadUrl, json.contentType, 100);
+    vi.mocked(headObject).mockResolvedValueOnce({ size: 209715201, etag: "\"x\"" });
+    const res = await completeReq(u, json.track.id);
+    expect(res.status).toBe(413);
+    expect((await res.json()).error.code).toBe("too_large");
+    const { data: track } = await adminClient().from("tracks").select().eq("id", json.track.id).single();
+    expect(track.status).toBe("failed");
+    expect(await headObject(storageKeys.staging(u.id, track.id, "wav"))).toBeNull();
+  });
+
+  test("reenviar pela mesma URL depois de concluir não troca o original guardado", async () => {
+    const u = await createTestUser();
+    const { json } = await ask(u, { filename: "beat.wav", size: 1000, mimeType: "audio/wav" });
+    await put(json.uploadUrl, json.contentType, 1000);
+    expect((await completeReq(u, json.track.id)).status).toBe(200);
+    await fetch(json.uploadUrl, { method: "PUT", body: "z".repeat(5000), headers: { "Content-Type": json.contentType } });
+    const { data: track } = await adminClient().from("tracks").select().eq("id", json.track.id).single();
+    expect(await headObject(track.original_key)).toMatchObject({ size: 1000 });
+    expect(await (await fetch(await presignGet(track.original_key, 60))).text()).toBe("x".repeat(1000));
+    expect(track.original_size_bytes).toBe(1000);
   });
 
   test("faixa de outro usuário dá 404", async () => {

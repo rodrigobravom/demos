@@ -1,6 +1,7 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import {
+  CopyObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -31,6 +32,8 @@ function s3(): S3Client {
 const bucket = () => process.env.R2_BUCKET!;
 
 export const storageKeys = {
+  // O navegador envia para cá; o servidor confere e copia para originals/.
+  staging: (userId: string, trackId: string, ext: string) => `uploads/${userId}/${trackId}.${ext}`,
   original: (userId: string, trackId: string, ext: string) => `originals/${userId}/${trackId}.${ext}`,
   preview: (userId: string, trackId: string) => `previews/${userId}/${trackId}.mp3`,
 };
@@ -54,10 +57,10 @@ export function presignGet(
   return getSignedUrl(s3(), command, { expiresIn });
 }
 
-export async function headObject(key: string): Promise<{ size: number } | null> {
+export async function headObject(key: string): Promise<{ size: number; etag: string } | null> {
   try {
     const res = await s3().send(new HeadObjectCommand({ Bucket: bucket(), Key: key }));
-    return { size: res.ContentLength ?? 0 };
+    return { size: res.ContentLength ?? 0, etag: res.ETag ?? "" };
   } catch (error) {
     const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
     if (status === 404) return null;
@@ -74,6 +77,18 @@ export async function putFile(key: string, filePath: string, contentType: string
       Body: createReadStream(filePath),
       ContentLength: size,
       ContentType: contentType,
+    }),
+  );
+}
+
+// Cópia dentro do bucket. Com ifMatch, só copia se o arquivo for exatamente o que foi conferido.
+export async function copyObject(from: string, to: string, ifMatch?: string): Promise<void> {
+  await s3().send(
+    new CopyObjectCommand({
+      Bucket: bucket(),
+      CopySource: `${bucket()}/${from.split("/").map(encodeURIComponent).join("/")}`,
+      Key: to,
+      CopySourceIfMatch: ifMatch || undefined,
     }),
   );
 }
@@ -99,4 +114,17 @@ export async function deletePrefix(prefix: string): Promise<void> {
     await deleteObjects((page.Contents ?? []).map((o) => o.Key!).filter(Boolean));
     ContinuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
   } while (ContinuationToken);
+}
+
+export async function deleteOlderThan(prefix: string, cutoff: Date): Promise<number> {
+  let removed = 0;
+  let ContinuationToken: string | undefined;
+  do {
+    const page = await s3().send(new ListObjectsV2Command({ Bucket: bucket(), Prefix: prefix, ContinuationToken }));
+    const old = (page.Contents ?? []).filter((o) => o.Key && o.LastModified && o.LastModified < cutoff);
+    await deleteObjects(old.map((o) => o.Key!));
+    removed += old.length;
+    ContinuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (ContinuationToken);
+  return removed;
 }

@@ -85,7 +85,7 @@ describe("isolamento entre usuários (RLS)", () => {
   test("B não altera nem apaga as faixas e projetos de A", async () => {
     const db = userClient(b.accessToken);
     expect((await db.from("tracks").update({ title: "hack" }).eq("id", trackA.id).select()).data).toEqual([]);
-    expect((await db.from("tracks").delete().eq("id", trackA.id).select()).data).toEqual([]);
+    expect((await db.from("tracks").delete().eq("id", trackA.id).select()).error).not.toBeNull();
     expect((await db.from("projects").delete().eq("id", projectA.id).select()).data).toEqual([]);
     const { data } = await adminClient().from("tracks").select("title").eq("id", trackA.id).single();
     expect(data?.title).toBe("beat");
@@ -113,6 +113,34 @@ describe("isolamento entre usuários (RLS)", () => {
       original_size_bytes: 1,
     });
     expect(insert.error?.code).toBe("42501");
+  });
+
+  test("A não apaga faixa direto pelo banco (a exclusão passa pela API, que apaga os arquivos)", async () => {
+    const track = (await createUpload(a, 10)).data;
+    const { error } = await userClient(a.accessToken).from("tracks").delete().eq("id", track.id);
+    expect(error?.code).toBe("42501");
+    const { data } = await adminClient().from("tracks").select("id").eq("id", track.id);
+    expect(data).toHaveLength(1);
+  });
+
+  test("finalize_upload recusa tamanho real acima do limite e aceita dentro dele", async () => {
+    const u = await createTestUser();
+    await setStorageLimit(u.id, 150);
+    const track = (await createUpload(u, 100)).data;
+    const db = userClient(u.accessToken);
+    const over = await db.rpc("finalize_upload", { p_track_id: track.id, p_real_size: 200 });
+    expect(over.error?.message).toContain("quota_exceeded");
+    const ok = await db.rpc("finalize_upload", { p_track_id: track.id, p_real_size: 120 });
+    expect(ok.error).toBeNull();
+    expect(ok.data).toMatchObject({ status: "processing", original_size_bytes: 120 });
+    const again = await db.rpc("finalize_upload", { p_track_id: track.id, p_real_size: 120 });
+    expect(again.error?.message).toContain("invalid_state");
+  });
+
+  test("finalize_upload não mexe na faixa de outro usuário", async () => {
+    const track = (await createUpload(a, 10)).data;
+    const { error } = await userClient(b.accessToken).rpc("finalize_upload", { p_track_id: track.id, p_real_size: 10 });
+    expect(error?.message).toContain("invalid_state");
   });
 
   test("A não cria link para faixa de B", async () => {

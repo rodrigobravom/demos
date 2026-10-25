@@ -2,7 +2,7 @@ import { apiError, json } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { UPLOAD_URL_TTL } from "@/lib/config";
 import { MESSAGES } from "@/lib/messages";
-import { headObject, presignPut } from "@/lib/storage/r2";
+import { headObject, presignPut, storageKeys } from "@/lib/storage/r2";
 import { adminClient } from "@/lib/supabase/admin";
 import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
 import { scheduleProcessing } from "@/lib/tracks/schedule";
@@ -32,7 +32,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       await admin.from("tracks").update({ status: "uploading", failure_reason: null }).eq("id", track.id);
     }
     const contentType = uploadContentType(track.original_mime);
-    const uploadUrl = await presignPut(track.original_key, contentType, UPLOAD_URL_TTL);
+    const stagingKey = storageKeys.staging(track.user_id, track.id, track.original_ext);
+    const uploadUrl = await presignPut(stagingKey, contentType, UPLOAD_URL_TTL);
     return json({ uploadUrl, contentType });
   }
 

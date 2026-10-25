@@ -1,12 +1,15 @@
 import { STALE_PROCESSING_MS, STALE_UPLOAD_MS } from "../config";
-import { deleteObjects } from "../storage/r2";
+import { deleteObjects, deleteOlderThan } from "../storage/r2";
 import { adminClient } from "../supabase/admin";
 
 const BATCH = 500;
 
-// Limpeza diária: envios abandonados somem (com o arquivo, se chegou a existir)
-// e conversões travadas viram falha, para a pessoa poder tentar de novo.
-export async function cleanup(now: Date): Promise<{ removedUploads: number; failedProcessing: number }> {
+// Limpeza diária: envios abandonados somem (com o arquivo, se chegou a existir),
+// conversões travadas viram falha, para a pessoa poder tentar de novo, e arquivos
+// temporários de envio (uploads/) com mais de 24 h são apagados.
+export async function cleanup(
+  now: Date,
+): Promise<{ removedUploads: number; failedProcessing: number; removedStaging: number }> {
   const admin = adminClient();
 
   const uploadCutoff = new Date(now.getTime() - STALE_UPLOAD_MS).toISOString();
@@ -39,5 +42,7 @@ export async function cleanup(now: Date): Promise<{ removedUploads: number; fail
     .select("id");
   if (updateError) throw updateError;
 
-  return { removedUploads: stale.length, failedProcessing: failed.length };
+  const removedStaging = await deleteOlderThan("uploads/", new Date(uploadCutoff));
+
+  return { removedUploads: stale.length, failedProcessing: failed.length, removedStaging };
 }

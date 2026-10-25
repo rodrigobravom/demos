@@ -31,7 +31,7 @@ describe("armazenamento S3", () => {
     const body = "x".repeat(1234);
     const res = await upload(key, body);
     expect(res.status).toBe(200);
-    expect(await headObject(key)).toEqual({ size: 1234 });
+    expect(await headObject(key)).toMatchObject({ size: 1234 });
   });
 
   test("HEAD de chave inexistente devolve null", async () => {
@@ -54,7 +54,7 @@ describe("armazenamento S3", () => {
     const file = path.join(tmpdir(), `${randomUUID()}.mp3`);
     await writeFile(file, "mp3data");
     await putFile(key, file, "audio/mpeg");
-    expect(await headObject(key)).toEqual({ size: 7 });
+    expect(await headObject(key)).toMatchObject({ size: 7 });
   });
 
   test("deleteObjects ignora chaves inexistentes", async () => {
@@ -71,6 +71,6 @@ describe("armazenamento S3", () => {
     await upload(`originals/${u2}/x.wav`, "x");
     await deletePrefix(`originals/${u1}/`);
     for (const name of ["1.wav", "2.wav", "3.wav"]) expect(await headObject(`originals/${u1}/${name}`)).toBeNull();
-    expect(await headObject(`originals/${u2}/x.wav`)).toEqual({ size: 1 });
+    expect(await headObject(`originals/${u2}/x.wav`)).toMatchObject({ size: 1 });
   });
 });

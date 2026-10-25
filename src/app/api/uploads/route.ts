@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { UPLOAD_URL_TTL } from "@/lib/config";
 import { titleFromFilename } from "@/lib/filename";
 import { MESSAGES } from "@/lib/messages";
-import { presignPut } from "@/lib/storage/r2";
+import { presignPut, storageKeys } from "@/lib/storage/r2";
 import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
 import { uploadContentType } from "@/lib/tracks/store";
 import { validateUpload } from "@/lib/validation";
@@ -45,6 +45,7 @@ export async function POST(req: Request) {
 
   const track = data as TrackRow;
   const contentType = uploadContentType(mime);
-  const uploadUrl = await presignPut(track.original_key, contentType, UPLOAD_URL_TTL);
+  const stagingKey = storageKeys.staging(track.user_id, track.id, track.original_ext);
+  const uploadUrl = await presignPut(stagingKey, contentType, UPLOAD_URL_TTL);
   return json({ track: toTrackDTO(track), uploadUrl, contentType }, 201);
 }

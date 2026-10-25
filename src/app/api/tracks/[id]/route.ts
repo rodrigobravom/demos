@@ -2,7 +2,8 @@ import { apiError, json } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { MESSAGES } from "@/lib/messages";
 import { getOwnProject } from "@/lib/projects";
-import { deleteObjects } from "@/lib/storage/r2";
+import { deleteObjects, storageKeys } from "@/lib/storage/r2";
+import { adminClient } from "@/lib/supabase/admin";
 import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
 import { getOwnTrack } from "@/lib/tracks/store";
 
@@ -61,8 +62,14 @@ export async function DELETE(req: Request, { params }: Params) {
   const track = await getOwnTrack(auth.supabase, id);
   if (!track) return apiError(404, "not_found", MESSAGES.notFound);
 
-  await deleteObjects([track.original_key, track.preview_key].filter((k): k is string => Boolean(k)));
-  const { error } = await auth.supabase.from("tracks").delete().eq("id", id);
+  // Primeiro a linha: uma conversão em andamento deixa de achar a faixa e apaga o próprio MP3.
+  // Depois os arquivos, pelas chaves conhecidas (a versão leve pode ter acabado de ser gravada).
+  const { error } = await adminClient().from("tracks").delete().eq("id", id);
   if (error) return apiError(500, "internal_error", "Não foi possível excluir.");
+  await deleteObjects([
+    track.original_key,
+    storageKeys.preview(track.user_id, track.id),
+    storageKeys.staging(track.user_id, track.id, track.original_ext),
+  ]);
   return new Response(null, { status: 204 });
 }
