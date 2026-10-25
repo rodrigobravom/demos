@@ -13,7 +13,7 @@ import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-async function upload(key: string, body: string | Uint8Array, contentType = "audio/wav") {
+async function upload(key: string, body: string, contentType = "audio/wav") {
   const url = await presignPut(key, contentType, 900);
   return fetch(url, { method: "PUT", body, headers: { "Content-Type": contentType } });
 }
@@ -28,7 +28,7 @@ describe("storageKeys", () => {
 describe("armazenamento S3", () => {
   test("upload por URL pré-assinada e HEAD com o tamanho", async () => {
     const key = `originals/${randomUUID()}/a.wav`;
-    const body = new Uint8Array(1234);
+    const body = "x".repeat(1234);
     const res = await upload(key, body);
     expect(res.status).toBe(200);
     expect(await headObject(key)).toEqual({ size: 1234 });
