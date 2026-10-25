@@ -69,9 +69,12 @@ export function TrackRow(props: TrackRowProps) {
   const date = new Date(track.createdAt).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
   const status = <Status track={track} progress={progress} onRetry={() => (track.status === "uploading" ? fileInput.current?.click() : onRetryProcessing())} />;
   const hasStatus = progress !== undefined || track.status !== "ready";
+  const duration = track.durationSeconds !== null ? formatDuration(track.durationSeconds) : "–";
+  // Com as setas de ordem, no celular a duração desce para a segunda linha e o nome ganha espaço.
+  const compact = Boolean(reorder) && !hasStatus;
 
   return (
-    <li className="flex min-h-[72px] items-center gap-3 border-b border-rule px-4 py-2 last:border-b-0">
+    <li className="flex min-h-[72px] items-center gap-2 border-b border-rule px-4 py-2 last:border-b-0 sm:gap-3">
       {number !== undefined && <span className="num w-5 shrink-0 text-right text-sm text-faint">{number}</span>}
       <button
         type="button"
@@ -86,16 +89,15 @@ export function TrackRow(props: TrackRowProps) {
         </span>
         <span className="flex w-full min-w-0 gap-3 text-xs text-faint">
           {projectName && <span className="truncate">{projectName}</span>}
-          <span className="shrink-0">{date}</span>
+          {compact && <span className="num shrink-0 sm:hidden">{duration}</span>}
+          <span className={`shrink-0 ${compact ? "hidden sm:inline" : ""}`}>{date}</span>
         </span>
       </button>
 
       {hasStatus ? (
         <div className="flex shrink-0 items-center">{status}</div>
       ) : (
-        <span className="num shrink-0 text-sm text-muted">
-          {track.durationSeconds !== null ? formatDuration(track.durationSeconds) : "–"}
-        </span>
+        <span className={`num shrink-0 text-sm text-muted ${compact ? "hidden sm:inline" : ""}`}>{duration}</span>
       )}
 
       {reorder && (

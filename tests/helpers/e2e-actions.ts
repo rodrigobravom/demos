@@ -17,7 +17,7 @@ export async function openMenu(page: Page, title: string) {
 // Envia um fixture e espera a conversão terminar (a duração aparece na linha).
 export async function uploadReady(page: Page, file: string, title: string, duration: string) {
   await chooseFile(page, file);
-  await expect(page.getByRole("listitem").filter({ hasText: title }).getByText(duration)).toBeVisible({
-    timeout: 30_000,
-  });
+  // Dentro de um projeto, no celular, a duração fica na segunda linha (a coluna da direita some).
+  const row = page.getByRole("listitem").filter({ hasText: title });
+  await expect(row.getByText(duration).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
 }

@@ -15,7 +15,7 @@ const frame = "w-full overflow-hidden rounded-[var(--radius-card)] bg-surface te
 
 function Bars() {
   return (
-    <svg className="size-3 shrink-0" viewBox="0 0 12 12" aria-hidden>
+    <svg className="eq size-3 shrink-0" viewBox="0 0 12 12" aria-hidden>
       <rect x="0" y="4" width="3" height="8" rx="1" fill="var(--color-accent)" />
       <rect x="4.5" y="0" width="3" height="12" rx="1" fill="var(--color-accent)" />
       <rect x="9" y="6" width="3" height="6" rx="1" fill="var(--color-accent)" />

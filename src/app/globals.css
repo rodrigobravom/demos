@@ -21,9 +21,13 @@
   --color-accent: #f2b33d;
   --color-positive: #3fc07a;
   --color-positive-bg: #172a1d;
-  --color-negative: #e5566f;
+  --color-negative: #f07a8e;
   --color-negative-bg: #2c1a20;
   --color-overlay: rgb(0 0 0 / 0.72);
+
+  /* Texto pequeno (datas, contagens, rótulos de estado) a 13px: abaixo disso fica difícil de ler no escuro. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
 
   --radius-card: 20px;
   --radius-art: 4px;
@@ -203,6 +207,26 @@ body {
 .swap {
   animation: swap 200ms ease-out both;
 }
+/* Barrinhas de "tocando agora" nos pedaços do app da página inicial. */
+.eq > rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: eq 900ms ease-in-out infinite alternate;
+}
+.eq > rect:nth-child(2) {
+  animation-delay: -300ms;
+}
+.eq > rect:nth-child(3) {
+  animation-delay: -600ms;
+}
+@keyframes eq {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
 @keyframes swap {
   from {
     opacity: 0;
@@ -219,5 +243,6 @@ body {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

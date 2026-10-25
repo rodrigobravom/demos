@@ -22,7 +22,9 @@ function summary(kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
   const total = tracks.reduce((sum, t) => sum + (t.durationSeconds ?? 0), 0);
   if (kind === "track") return total > 0 ? `Demo de ${formatDuration(total)}, compartilhada pelo Demos.` : "Demo compartilhada pelo Demos.";
   const count = tracks.length === 1 ? "1 faixa" : `${tracks.length} faixas`;
-  return total > 0 ? `Projeto com ${count}, ${formatDuration(total)} no total.` : `Projeto com ${count}.`;
+  return total > 0
+    ? `Projeto com ${count}, ${formatDuration(total)} no total, compartilhado pelo Demos.`
+    : `Projeto com ${count}, compartilhado pelo Demos.`;
 }
 
 function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {

@@ -16,7 +16,7 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: "0px 0px -10% 0px" },
+      { rootMargin: "0px 0px -40px 0px" },
     );
     root.classList.add("reveal-ready");
     items.forEach((el) => observer.observe(el));
