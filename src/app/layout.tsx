@@ -1,0 +1,22 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Demos",
+  description: "Suas demos num só lugar. Ouça no celular e mande o link para quem quiser.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0b0f",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="pt-BR" className="h-full antialiased">
+      <body className="min-h-full flex flex-col bg-bg text-text">{children}</body>
+    </html>
+  );
+}
