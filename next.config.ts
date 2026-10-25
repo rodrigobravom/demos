@@ -5,6 +5,10 @@ const ffmpegBinary = ["./node_modules/ffmpeg-static/ffmpeg"];
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["ffmpeg-static"],
+  // Demos compartilhadas não aparecem em buscadores.
+  async headers() {
+    return [{ source: "/s/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+  },
   outputFileTracingIncludes: {
     "/api/tracks/*/complete": ffmpegBinary,
     "/api/tracks/*/retry": ffmpegBinary,

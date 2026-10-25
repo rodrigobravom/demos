@@ -73,7 +73,13 @@ export function TrackList(props: TrackListProps) {
           projects={projects}
           onClose={() => setMenuFor(null)}
           onChange={onChange}
-          onShare={props.onShare}
+          onShare={
+            props.onShare &&
+            ((track) => {
+              setMenuFor(null);
+              props.onShare!(track);
+            })
+          }
         />
       )}
     </>

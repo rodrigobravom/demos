@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ownerPlayable } from "@/components/player/playable";
 import { usePlayer } from "@/components/player/PlayerProvider";
+import { ShareDialog, type ShareTarget } from "@/components/share/ShareDialog";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { buttonStyles, Modal } from "@/components/ui/Modal";
@@ -23,6 +24,7 @@ export default function ProjetoPage() {
   const uploading = Object.keys(uploader.progress).length > 0;
   const { tracks, projects, reload } = useTracks({ projectId: id }, uploading);
   const player = usePlayer();
+  const [sharing, setSharing] = useState<{ target: ShareTarget; title: string } | null>(null);
   const project = projects.find((p) => p.id === id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [name, setName] = useState("");
@@ -84,6 +86,15 @@ export default function ProjetoPage() {
         >
           Renomear
         </button>
+        {project && (
+          <button
+            type="button"
+            className={buttonStyles.secondary}
+            onClick={() => setSharing({ target: { projectId: id }, title: project.name })}
+          >
+            Compartilhar projeto
+          </button>
+        )}
         <button type="button" className={`${buttonStyles.secondary} text-danger`} onClick={() => setDialog("delete")}>
           Excluir projeto
         </button>
@@ -99,6 +110,7 @@ export default function ProjetoPage() {
           onRetryUpload={uploader.retryUpload}
           onPlay={(i) => player.playQueue(tracks.map(ownerPlayable), i)}
           currentTrackId={player.current?.id}
+          onShare={(t) => setSharing({ target: { trackId: t.id }, title: t.title })}
           onReorder={reorder}
         />
       )}
@@ -138,6 +150,7 @@ export default function ProjetoPage() {
           </button>
         </div>
       </Modal>
+      {sharing && <ShareDialog target={sharing.target} title={sharing.title} onClose={() => setSharing(null)} />}
     </main>
   );
 }

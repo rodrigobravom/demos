@@ -4,6 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { StorageBar } from "@/components/StorageBar";
 import { ownerPlayable } from "@/components/player/playable";
 import { usePlayer } from "@/components/player/PlayerProvider";
+import { ShareDialog, type ShareTarget } from "@/components/share/ShareDialog";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { UploadButton } from "@/components/upload/UploadButton";
@@ -17,6 +18,7 @@ export default function BibliotecaPage() {
   const uploading = Object.keys(uploader.progress).length > 0;
   const { tracks, projects, reload } = useTracks({ q }, uploading);
   const player = usePlayer();
+  const [sharing, setSharing] = useState<{ target: ShareTarget; title: string } | null>(null);
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
@@ -44,8 +46,10 @@ export default function BibliotecaPage() {
           onRetryUpload={uploader.retryUpload}
           onPlay={(i) => player.playQueue(tracks.map(ownerPlayable), i)}
           currentTrackId={player.current?.id}
+          onShare={(t) => setSharing({ target: { trackId: t.id }, title: t.title })}
         />
       )}
+      {sharing && <ShareDialog target={sharing.target} title={sharing.title} onClose={() => setSharing(null)} />}
     </main>
   );
 }
