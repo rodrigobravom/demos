@@ -32,3 +32,21 @@ export function readSharedFiles(): Promise<File[]> {
 export function clearSharedFiles(): Promise<undefined> {
   return run("readwrite", (store) => store.clear());
 }
+
+// Guarda de novo só os arquivos que ainda não foram enviados.
+export function replaceSharedFiles(files: File[]): Promise<void> {
+  return openDb().then(
+    (db) =>
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        const store = tx.objectStore(STORE);
+        store.clear();
+        for (const file of files) store.add(file);
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        tx.onerror = () => reject(tx.error);
+      }),
+  );
+}

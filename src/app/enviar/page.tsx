@@ -7,14 +7,16 @@ import { buttonStyles } from "@/components/ui/Modal";
 import { ToastProvider } from "@/components/ui/Toast";
 import { useUploader } from "@/components/upload/useUploader";
 import { api, ApiError } from "@/lib/client/api";
-import { clearSharedFiles, readSharedFiles } from "@/lib/client/shared-files";
+import { clearSharedFiles, readSharedFiles, replaceSharedFiles } from "@/lib/client/shared-files";
 import { formatBytes } from "@/lib/format";
 
 function SharedFilesUpload() {
   const router = useRouter();
-  const uploader = useUploader();
+  const uploader = useUploader({ notify: false });
   const [files, setFiles] = useState<File[] | null>(null);
+  const [errors, setErrors] = useState<Map<File, string>>(new Map());
   const [busy, setBusy] = useState(false);
+  const sendingPct = Object.values(uploader.progress)[0];
 
   // Sem sessão, entra primeiro; os arquivos continuam guardados no aparelho.
   useEffect(() => {
@@ -27,12 +29,21 @@ function SharedFilesUpload() {
     );
   }, [router]);
 
+  // Só sai da tela se tudo foi enviado; o que falhou continua guardado, com o motivo.
   async function send() {
     if (!files) return;
     setBusy(true);
-    await uploader.upload(files);
-    await clearSharedFiles();
-    router.push("/biblioteca");
+    const results = await uploader.upload(files);
+    const failed = results.filter((r) => !r.ok);
+    if (failed.length === 0) {
+      await clearSharedFiles();
+      router.push("/biblioteca");
+      return;
+    }
+    await replaceSharedFiles(failed.map((r) => r.file));
+    setFiles(failed.map((r) => r.file));
+    setErrors(new Map(failed.map((r) => [r.file, r.ok ? "" : r.error])));
+    setBusy(false);
   }
 
   if (files === null) return <p className="text-muted">Carregando…</p>;
@@ -49,17 +60,30 @@ function SharedFilesUpload() {
 
   return (
     <div className="flex flex-col gap-4">
+      {errors.size > 0 && (
+        <p className="rounded-xl border border-danger/40 px-4 py-3 text-sm">
+          Estes arquivos não foram enviados. Eles continuam guardados aqui para você tentar de novo.
+        </p>
+      )}
       <ul className="flex flex-col gap-2">
         {files.map((file, i) => (
-          <li key={i} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
-            <span className="truncate">{file.name}</span>
-            <span className="shrink-0 text-sm text-muted">{formatBytes(file.size)}</span>
+          <li key={i} className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="truncate">{file.name}</span>
+              <span className="shrink-0 text-sm text-muted">{formatBytes(file.size)}</span>
+            </div>
+            {errors.get(file) && <p className="text-sm text-danger">{errors.get(file)}</p>}
           </li>
         ))}
       </ul>
       <button type="button" disabled={busy} onClick={send} className={buttonStyles.primary}>
-        {busy ? "Enviando…" : "Enviar para a biblioteca"}
+        {busy ? `Enviando…${sendingPct !== undefined ? ` ${sendingPct}%` : ""}` : errors.size > 0 ? "Tentar de novo" : "Enviar para a biblioteca"}
       </button>
+      {errors.size > 0 && (
+        <Link href="/biblioteca" className="min-h-11 py-3 text-center text-sm text-muted">
+          Ir para a biblioteca
+        </Link>
+      )}
     </div>
   );
 }

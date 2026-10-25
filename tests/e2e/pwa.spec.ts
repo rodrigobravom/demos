@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { MESSAGES } from "../../src/lib/messages";
 import { loginViaMagicLink } from "../helpers/e2e-login";
 
 test("manifest instalável com share_target e ícones PNG", async ({ request }) => {
@@ -58,4 +59,32 @@ test("sem login, /enviar pede para entrar e retoma com os arquivos guardados", a
   await loginViaMagicLink(page, undefined, "/enviar");
   await expect(page).toHaveURL(/\/enviar$/);
   await expect(page.getByText("tone.wav")).toBeVisible();
+});
+
+test("se um arquivo recebido falha, /enviar mantém esse arquivo e mostra o motivo", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+
+  const bytes = Array.from(await readFile("tests/fixtures/tone.wav"));
+  await page.evaluate(async (data) => {
+    const form = new FormData();
+    form.append("audio", new File([new Uint8Array(data)], "tone.wav", { type: "audio/wav" }));
+    form.append("audio", new File(["oi"], "nota.txt", { type: "text/plain" }));
+    await fetch("/share-target", { method: "POST", body: form });
+  }, bytes);
+
+  await page.goto("/enviar");
+  await page.getByRole("button", { name: "Enviar para a biblioteca" }).click();
+  await expect(page.getByText(MESSAGES.unsupported_format).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/enviar$/);
+  await expect(page.getByText("nota.txt")).toBeVisible();
+  await expect(page.getByText("tone.wav")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByText("nota.txt")).toBeVisible();
+  await page.goto("/biblioteca");
+  await expect(page.getByRole("listitem").filter({ hasText: "tone" })).toBeVisible();
 });

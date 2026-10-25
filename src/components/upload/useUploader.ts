@@ -9,6 +9,8 @@ import { useToast } from "../ui/Toast";
 
 type UploadUrl = { uploadUrl: string; contentType: string };
 
+export type UploadResult = { file: File; ok: true } | { file: File; ok: false; error: string };
+
 function putWithProgress(url: string, file: File, contentType: string, onProgress: (pct: number) => void) {
   return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -22,8 +24,9 @@ function putWithProgress(url: string, file: File, contentType: string, onProgres
 }
 
 // Depois de cada mudança dispara LIBRARY_CHANGED; as listas e a barra de espaço recarregam.
-export function useUploader(opts: { projectId?: string } = {}) {
-  const { projectId } = opts;
+// Com notify: false, os erros não viram aviso: quem chama mostra o resultado de cada arquivo.
+export function useUploader(opts: { projectId?: string; notify?: boolean } = {}) {
+  const { projectId, notify = true } = opts;
   const toast = useToast();
   const [progress, setProgress] = useState<Record<string, number>>({});
 
@@ -36,28 +39,38 @@ export function useUploader(opts: { projectId?: string } = {}) {
     });
   }, []);
 
+  const fail = useCallback(
+    (file: File, error: string): UploadResult => {
+      if (notify) toast(error);
+      return { file, ok: false, error };
+    },
+    [notify, toast],
+  );
+
   const sendFile = useCallback(
-    async (trackId: string, file: File, upload: UploadUrl) => {
+    async (trackId: string, file: File, upload: UploadUrl): Promise<UploadResult> => {
       setPct(trackId, 0);
       try {
         await putWithProgress(upload.uploadUrl, file, upload.contentType, (pct) => setPct(trackId, pct));
         await api(`/api/tracks/${trackId}/complete`, { method: "POST" });
+        return { file, ok: true };
       } catch (error) {
-        toast(error instanceof Error && error.message === "network" ? MESSAGES.offline : errorMessage(error));
+        return fail(file, error instanceof Error && error.message === "network" ? MESSAGES.offline : errorMessage(error));
       } finally {
         setPct(trackId, null);
         notifyLibraryChanged();
       }
     },
-    [setPct, toast],
+    [fail, setPct],
   );
 
   const upload = useCallback(
-    async (files: File[]) => {
+    async (files: File[]): Promise<UploadResult[]> => {
+      const results: UploadResult[] = [];
       for (const file of files) {
         const check = validateUpload({ filename: file.name, size: file.size });
         if (!check.ok) {
-          toast(MESSAGES[check.code]);
+          results.push(fail(file, MESSAGES[check.code]));
           continue;
         }
         try {
@@ -67,25 +80,26 @@ export function useUploader(opts: { projectId?: string } = {}) {
           });
           setPct(res.track.id, 0);
           notifyLibraryChanged();
-          await sendFile(res.track.id, file, res);
+          results.push(await sendFile(res.track.id, file, res));
         } catch (error) {
-          toast(errorMessage(error));
+          results.push(fail(file, errorMessage(error)));
         }
       }
+      return results;
     },
-    [projectId, sendFile, setPct, toast],
+    [fail, projectId, sendFile, setPct],
   );
 
   const retryUpload = useCallback(
     async (trackId: string, file: File) => {
       try {
         const res = await api<UploadUrl>(`/api/tracks/${trackId}/retry`, { method: "POST" });
-        await sendFile(trackId, file, res);
+        return await sendFile(trackId, file, res);
       } catch (error) {
-        toast(errorMessage(error));
+        return fail(file, errorMessage(error));
       }
     },
-    [sendFile, toast],
+    [fail, sendFile],
   );
 
   return { upload, retryUpload, progress };
