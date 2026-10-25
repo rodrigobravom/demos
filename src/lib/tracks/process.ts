@@ -1,7 +1,7 @@
 import { rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { transcodeToMp3 } from "../audio/transcode";
+import { redactUrls, transcodeToMp3 } from "../audio/transcode";
 import { deleteObjects, presignGet, putFile, storageKeys } from "../storage/r2";
 import { adminClient } from "../supabase/admin";
 import type { FailureReason } from "../types";
@@ -30,7 +30,7 @@ export async function processTrack(trackId: string): Promise<void> {
     const result = await transcodeToMp3(input, output);
     if (!result.ok) {
       if (result.reason === "invalid_audio") await deleteObjects([track.original_key]);
-      else console.error(`Falha ao converter ${track.id}:`, result.stderr.slice(-2000));
+      else console.error(`Falha ao converter ${track.id}:`, redactUrls(result.stderr.slice(-2000)));
       await markFailed(track.id, result.reason);
       return;
     }

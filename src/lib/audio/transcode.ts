@@ -23,6 +23,11 @@ export function parseDurationSeconds(stderr: string): number | null {
 const INVALID_AUDIO =
   /Invalid data found|matches no streams|could not find codec parameters|does not contain any stream|moov atom not found/i;
 
+// URLs pré-assinadas dão acesso ao arquivo; não podem ir para os logs.
+export function redactUrls(text: string): string {
+  return text.replace(/\bhttps?:\/\/[^\s'"]+/g, "[url]");
+}
+
 export function classifyFfmpegFailure(stderr: string): FailureReason {
   return INVALID_AUDIO.test(stderr) ? "invalid_audio" : "processing_error";
 }

@@ -11,3 +11,4 @@ if [ ! -f doc.pdf ]; then
   printf '%%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%%%EOF\n' > doc.pdf
 fi
 [ -f fake.wav ] || cp doc.pdf fake.wav
+

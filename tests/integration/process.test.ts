@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/tracks/schedule", () => ({ scheduleProcessing: vi.fn() }));
@@ -17,12 +19,15 @@ import { authed, body, ctx } from "../helpers/api";
 import { adminClient, createTestUser, type TestUser } from "../helpers/users";
 
 async function uploadFixture(user: TestUser, fixture: string, filename: string) {
-  const bytes = await readFile(`tests/fixtures/${fixture}`);
+  return uploadBytes(user, await readFile(`tests/fixtures/${fixture}`), filename);
+}
+
+async function uploadBytes(user: TestUser, bytes: Buffer, filename: string) {
   const res = await requestUpload(
     authed("/api/uploads", user.accessToken, body({ filename, size: bytes.length, mimeType: "audio/wav" })),
   );
   const json = await res.json();
-  await fetch(json.uploadUrl, { method: "PUT", body: bytes, headers: { "Content-Type": json.contentType } });
+  await fetch(json.uploadUrl, { method: "PUT", body: Uint8Array.from(bytes), headers: { "Content-Type": json.contentType } });
   const id: string = json.track.id;
   await complete(authed(`/api/tracks/${id}/complete`, user.accessToken, { method: "POST" }), ctx({ id }));
   return id;
@@ -58,6 +63,31 @@ describe("processTrack", () => {
     expect(track.status).toBe("failed");
     expect(track.failure_reason).toBe("invalid_audio");
     expect(await headObject(track.original_key)).toBeNull();
+  });
+
+  test("lista de reprodução disfarçada de áudio é recusada sem o ffmpeg buscar os links dela", async () => {
+    let hits = 0;
+    const server = createServer((_req, res) => {
+      hits++;
+      res.end("x");
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as AddressInfo).port;
+    const playlist = `#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\nhttp://127.0.0.1:${port}/x.ts\n#EXT-X-ENDLIST\n`;
+    const errors = vi.spyOn(console, "error");
+    try {
+      const u = await createTestUser();
+      const id = await uploadBytes(u, Buffer.from(playlist), "playlist.m4a");
+      await processTrack(id);
+      const track = await row(id);
+      expect(hits).toBe(0);
+      expect(track.failure_reason).toBe("invalid_audio");
+      expect(await headObject(track.original_key)).toBeNull();
+      expect(errors.mock.calls.flat().join(" ")).not.toMatch(/X-Amz-Signature/i);
+    } finally {
+      errors.mockRestore();
+      server.close();
+    }
   });
 
   test("faixa apagada no meio do processamento não deixa MP3 órfão", async () => {
