@@ -14,6 +14,8 @@ type SeedOptions = {
   position?: number;
   status?: "uploading" | "processing" | "ready" | "failed";
   withPreview?: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
 };
 
 // Cria uma faixa direto no banco, com os arquivos no armazenamento, sem passar pelo ffmpeg.
@@ -41,6 +43,8 @@ export async function seedTrack(user: TestUser, opts: SeedOptions = {}) {
       preview_key: previewKey,
       preview_size_bytes: previewKey ? 7 : null,
       duration_seconds: status === "ready" ? 3 : null,
+      ...(opts.createdAt && { created_at: opts.createdAt.toISOString() }),
+      ...(opts.updatedAt && { updated_at: opts.updatedAt.toISOString() }),
     })
     .select()
     .single();
