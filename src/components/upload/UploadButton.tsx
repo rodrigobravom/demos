@@ -5,11 +5,13 @@ import { buttonStyles } from "../ui/Modal";
 
 export const AUDIO_ACCEPT = ".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.opus,audio/*";
 
-export function UploadButton({ onFiles }: { onFiles: (files: File[]) => void }) {
+type UploadButtonProps = { onFiles: (files: File[]) => void; variant?: "primary" | "secondary" };
+
+export function UploadButton({ onFiles, variant = "primary" }: UploadButtonProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <button type="button" onClick={() => input.current?.click()} className={buttonStyles.primary}>
+      <button type="button" onClick={() => input.current?.click()} className={buttonStyles[variant]}>
         + Enviar
       </button>
       <input

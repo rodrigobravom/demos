@@ -22,20 +22,29 @@ export default function BibliotecaPage() {
   const [sharing, setSharing] = useState<{ target: ShareTarget; title: string } | null>(null);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Biblioteca</h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-[14px] px-4 pt-6 md:px-[29px] md:pt-9">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold">Biblioteca</h1>
+          {tracks && (
+            <p className="num mt-1 text-sm text-muted">
+              {q ? `${tracks.length} com “${q}”` : tracks.length === 1 ? "1 demo" : `${tracks.length} demos`}
+            </p>
+          )}
+        </div>
         <UploadButton onFiles={uploader.upload} />
       </header>
-      <StorageBar />
-      <input
-        type="search"
-        placeholder="Buscar demos"
-        aria-label="Buscar demos"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className={buttonStyles.input}
-      />
+      <div className="grid gap-[14px] md:grid-cols-[1fr_200px] md:items-center">
+        <input
+          type="search"
+          placeholder="Buscar demos"
+          aria-label="Buscar demos"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={buttonStyles.input}
+        />
+        <StorageBar />
+      </div>
       {tracks && (
         <TrackList
           tracks={tracks}

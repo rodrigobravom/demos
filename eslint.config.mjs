@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Skill de design de terceiros (vendorizada) e saídas dela.
+    ".claude/**",
+    ".taste-skill/**",
   ]),
 ]);
 

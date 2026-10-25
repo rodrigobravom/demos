@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <p
             key={t.id}
             role="status"
-            className="pointer-events-auto max-w-sm rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm shadow-lg"
+            className="pointer-events-auto max-w-sm rounded-2xl bg-raised px-4 py-3 text-sm shadow-lg"
           >
             {t.message}
           </p>

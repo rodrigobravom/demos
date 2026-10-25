@@ -19,7 +19,7 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
         role="switch"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-5 accent-accent"
+        className="switch"
       />
     </label>
   );
@@ -74,7 +74,7 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
             aria-label="Link"
             value={link.url}
             onFocus={(e) => e.target.select()}
-            className={`${buttonStyles.input} text-sm ${link.isActive ? "" : "opacity-50"}`}
+            className={`${buttonStyles.input} ${link.isActive ? "" : "text-faint line-through"}`}
           />
           <div className="flex flex-wrap gap-2">
             <button type="button" className={buttonStyles.primary} onClick={copy}>
@@ -90,8 +90,8 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
               </button>
             )}
           </div>
-          {copied && <p className="text-sm text-success">Link copiado</p>}
-          <div className="flex flex-col border-t border-border pt-2">
+          {copied && <p className="text-sm text-positive">Link copiado</p>}
+          <div className="flex flex-col border-t border-rule pt-2">
             <Switch
               label="Permitir download"
               checked={link.allowDownload}
@@ -99,7 +99,7 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
             />
             <Switch label="Link ativo" checked={link.isActive} onChange={(v) => update({ isActive: v })} />
           </div>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-faint">
             Quem tiver o link ouve sem precisar de conta.{" "}
             {link.allowDownload ? "Também pode baixar o arquivo original." : "Não aparece botão de download."}
           </p>

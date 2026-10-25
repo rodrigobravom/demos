@@ -59,7 +59,7 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
               Baixar original
             </a>
           )}
-          <button type="button" className={`${buttonStyles.menuItem} text-danger`} onClick={() => setView("delete")}>
+          <button type="button" className={`${buttonStyles.menuItem} text-negative`} onClick={() => setView("delete")}>
             Excluir
           </button>
         </div>
@@ -73,7 +73,7 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
             run(() => api(`/api/tracks/${track.id}`, { method: "PATCH", json: { title } }));
           }}
         >
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={buttonStyles.label}>
             Nome da faixa
             <input
               autoFocus
@@ -102,7 +102,7 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
             run(() => api(`/api/tracks/${track.id}`, { method: "PATCH", json: { projectId: projectId || null } }));
           }}
         >
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={buttonStyles.label}>
             Projeto
             <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={buttonStyles.input}>
               <option value="">Sem projeto</option>

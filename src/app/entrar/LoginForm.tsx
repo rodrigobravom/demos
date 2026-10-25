@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { buttonStyles } from "@/components/ui/Modal";
 import { browserClient } from "@/lib/supabase/browser";
 
 export function LoginForm() {
@@ -38,7 +39,7 @@ export function LoginForm() {
 
   if (sentTo) {
     return (
-      <p className="rounded-xl border border-border bg-surface p-4 text-center">
+      <p className="rounded-[var(--radius-card)] bg-surface p-5 text-center text-sm">
         Enviamos um link para {sentTo}. Abra no mesmo aparelho.
       </p>
     );
@@ -49,17 +50,15 @@ export function LoginForm() {
       <button
         type="button"
         onClick={signInWithGoogle}
-        className="min-h-11 rounded-full bg-text px-6 font-semibold text-bg hover:opacity-90"
+        className={buttonStyles.primary}
       >
         Entrar com Google
       </button>
 
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-border" /> ou <span className="h-px flex-1 bg-border" />
-      </div>
+      <p className="text-center text-sm text-faint">ou receba um link por email</p>
 
       <form onSubmit={sendMagicLink} className="flex flex-col gap-3">
-        <label htmlFor="email" className="text-sm text-muted">
+        <label htmlFor="email" className="text-sm font-medium">
           Email
         </label>
         <input
@@ -69,18 +68,18 @@ export function LoginForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-h-11 rounded-xl border border-border bg-surface px-4 text-text outline-none focus:border-accent"
+          className={buttonStyles.input}
         />
         <button
           type="submit"
           disabled={busy}
-          className="min-h-11 rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60"
+          className={buttonStyles.secondary}
         >
           Receber link de acesso
         </button>
       </form>
 
-      {error && <p className="text-center text-sm text-danger">{error}</p>}
+      {error && <p className="text-center text-sm text-negative">{error}</p>}
     </div>
   );
 }

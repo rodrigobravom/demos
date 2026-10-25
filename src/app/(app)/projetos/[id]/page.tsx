@@ -7,6 +7,7 @@ import { ownerPlayable } from "@/components/player/playable";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { playableQueue } from "@/components/player/queue";
 import { ShareDialog, type ShareTarget } from "@/components/share/ShareDialog";
+import { AlbumCover } from "@/components/AlbumCover";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { buttonStyles, Modal } from "@/components/ui/Modal";
@@ -14,8 +15,17 @@ import { useToast } from "@/components/ui/Toast";
 import { UploadButton } from "@/components/upload/UploadButton";
 import { useUploader } from "@/components/upload/useUploader";
 import { api, errorMessage } from "@/lib/client/api";
+import { formatDuration } from "@/lib/format";
+import type { TrackDTO } from "@/lib/types";
 
 type Dialog = "rename" | "delete" | null;
+
+// "4 faixas, 12:30 no total": o total soma só as faixas com duração conhecida.
+function summary(tracks: TrackDTO[]): string {
+  const count = tracks.length === 1 ? "1 faixa" : `${tracks.length} faixas`;
+  const total = tracks.reduce((sum, t) => sum + (t.durationSeconds ?? 0), 0);
+  return total > 0 ? `${count}, ${formatDuration(total)} no total` : count;
+}
 
 export default function ProjetoPage() {
   const { id } = useParams<{ id: string }>();
@@ -62,44 +72,53 @@ export default function ProjetoPage() {
   if (tracks && projects.length > 0 && !project) {
     return (
       <main className="px-4 py-10 text-center text-muted">
-        Projeto não encontrado. <Link href="/projetos" className="text-accent-hover">Voltar</Link>
+        Projeto não encontrado.{" "}
+        <Link href="/projetos" className="text-text underline underline-offset-4">
+          Voltar para Projetos
+        </Link>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
-      <Link href="/projetos" className="min-h-11 self-start py-2 text-sm text-muted">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-[14px] px-4 pt-4 md:px-[29px] md:pt-6">
+      <Link href="/projetos" className="flex min-h-11 items-center self-start text-sm text-muted hover:text-text md:min-h-9">
         ← Projetos
       </Link>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-2xl font-bold">{project?.name ?? ""}</h1>
-        <UploadButton onFiles={uploader.upload} />
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-end">
+        {project && <AlbumCover name={project.name} className="w-36 sm:w-44" />}
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-semibold">{project?.name ?? ""}</h1>
+            {tracks && <p className="num mt-1 text-sm text-muted">{summary(tracks)}</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {project && (
+              <button
+                type="button"
+                className={buttonStyles.primary}
+                onClick={() => setSharing({ target: { projectId: id }, title: project.name })}
+              >
+                Compartilhar projeto
+              </button>
+            )}
+            <UploadButton onFiles={uploader.upload} variant="secondary" />
+            <button
+              type="button"
+              className={buttonStyles.secondary}
+              onClick={() => {
+                setName(project?.name ?? "");
+                setDialog("rename");
+              }}
+            >
+              Renomear
+            </button>
+            <button type="button" className={buttonStyles.danger} onClick={() => setDialog("delete")}>
+              Excluir projeto
+            </button>
+          </div>
+        </div>
       </header>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={buttonStyles.secondary}
-          onClick={() => {
-            setName(project?.name ?? "");
-            setDialog("rename");
-          }}
-        >
-          Renomear
-        </button>
-        {project && (
-          <button
-            type="button"
-            className={buttonStyles.secondary}
-            onClick={() => setSharing({ target: { projectId: id }, title: project.name })}
-          >
-            Compartilhar projeto
-          </button>
-        )}
-        <button type="button" className={`${buttonStyles.secondary} text-danger`} onClick={() => setDialog("delete")}>
-          Excluir projeto
-        </button>
-      </div>
 
       {tracks && (
         <TrackList
@@ -116,12 +135,13 @@ export default function ProjetoPage() {
           currentTrackId={player.current?.id}
           onShare={(t) => setSharing({ target: { trackId: t.id }, title: t.title })}
           onReorder={reorder}
+          numbered
         />
       )}
 
       <Modal open={dialog === "rename"} title="Renomear projeto" onClose={() => setDialog(null)}>
         <form onSubmit={rename} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={buttonStyles.label}>
             Nome do projeto
             <input
               autoFocus

@@ -5,6 +5,7 @@ import { api, LIBRARY_CHANGED } from "@/lib/client/api";
 import { formatBytes } from "@/lib/format";
 import type { MeDTO } from "@/lib/types";
 
+// Espaço usado: barra na proporção real, com as duas pontas escritas.
 export function StorageBar() {
   const [me, setMe] = useState<MeDTO | null>(null);
 
@@ -18,19 +19,19 @@ export function StorageBar() {
     return () => window.removeEventListener(LIBRARY_CHANGED, load);
   }, [load]);
 
-  if (!me) return <div className="h-9" />;
-  const pct = Math.min(100, (me.storageUsedBytes / me.storageLimitBytes) * 100);
+  if (!me) return <div className="h-8" />;
+  const ratio = Math.min(1, me.storageUsedBytes / me.storageLimitBytes);
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <div
-        className="h-1.5 overflow-hidden rounded-full bg-surface-2"
+        className="h-1 overflow-hidden rounded-full bg-raised"
         role="progressbar"
         aria-label="Espaço usado"
-        aria-valuenow={Math.round(pct)}
+        aria-valuenow={Math.round(ratio * 100)}
       >
-        <div className={`h-full ${pct >= 90 ? "bg-danger" : "bg-accent"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full ${ratio >= 0.9 ? "bg-negative" : "bg-accent"}`} style={{ width: `${ratio * 100}%` }} />
       </div>
-      <p className="text-xs text-muted">
+      <p className="num text-xs text-faint">
         {formatBytes(me.storageUsedBytes)} de {formatBytes(me.storageLimitBytes)}
       </p>
     </div>

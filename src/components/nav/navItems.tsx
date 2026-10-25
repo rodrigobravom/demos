@@ -1,11 +1,12 @@
-const icon = "size-6";
+const icon = "size-5 md:size-4";
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 export const NAV_ITEMS = [
   {
     href: "/biblioteca",
     label: "Biblioteca",
     icon: (
-      <svg className={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <svg className={icon} viewBox="0 0 24 24" {...stroke} aria-hidden>
         <path d="M9 18V5l12-2v13" />
         <circle cx="6" cy="18" r="3" />
         <circle cx="18" cy="16" r="3" />
@@ -16,9 +17,10 @@ export const NAV_ITEMS = [
     href: "/projetos",
     label: "Projetos",
     icon: (
-      <svg className={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <rect x="3" y="3" width="18" height="18" rx="3" />
-        <circle cx="12" cy="12" r="3" />
+      <svg className={icon} viewBox="0 0 24 24" {...stroke} aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="0.5" />
       </svg>
     ),
   },
@@ -26,7 +28,7 @@ export const NAV_ITEMS = [
     href: "/conta",
     label: "Conta",
     icon: (
-      <svg className={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <svg className={icon} viewBox="0 0 24 24" {...stroke} aria-hidden>
         <circle cx="12" cy="8" r="4" />
         <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
       </svg>

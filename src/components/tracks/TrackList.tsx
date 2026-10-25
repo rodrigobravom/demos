@@ -13,6 +13,7 @@ type TrackListProps = {
   progress: Record<string, number>;
   emptyText: string;
   showProject?: boolean;
+  numbered?: boolean;
   onChange: () => void;
   onRetryUpload: (trackId: string, file: File) => void;
   onReorder?: (trackIds: string[]) => void;
@@ -27,7 +28,10 @@ export function TrackList(props: TrackListProps) {
   const [menuFor, setMenuFor] = useState<TrackDTO | null>(null);
   const projectNames = new Map(projects.map((p) => [p.id, p.name]));
 
-  if (tracks.length === 0) return <p className="py-10 text-center text-muted">{emptyText}</p>;
+  if (tracks.length === 0) {
+    return <p className="rounded-[var(--radius-card)] bg-surface px-4 py-10 text-center text-sm text-muted">{emptyText}</p>;
+  }
+  const List = props.numbered ? "ol" : "ul";
 
   function move(index: number, delta: number) {
     const ids = tracks.map((t) => t.id);
@@ -46,11 +50,12 @@ export function TrackList(props: TrackListProps) {
 
   return (
     <>
-      <ul>
+      <List className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
         {tracks.map((track, index) => (
           <TrackRow
             key={track.id}
             track={track}
+            number={props.numbered ? index + 1 : undefined}
             projectName={showProject && track.projectId ? projectNames.get(track.projectId) : undefined}
             progress={progress[track.id]}
             onMenu={() => setMenuFor(track)}
@@ -66,7 +71,7 @@ export function TrackList(props: TrackListProps) {
             }
           />
         ))}
-      </ul>
+      </List>
       {menuFor && (
         <TrackMenu
           track={menuFor}

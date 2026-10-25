@@ -1,5 +1,6 @@
 import { BottomNav } from "@/components/nav/BottomNav";
 import { Sidebar } from "@/components/nav/Sidebar";
+import { TopBar } from "@/components/nav/TopBar";
 import { MiniPlayer } from "@/components/player/MiniPlayer";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -12,7 +13,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <PlayerProvider>
         <div className="flex flex-1">
           <Sidebar />
-          <div className="min-w-0 flex-1 pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">{children}</div>
+          <div className="min-w-0 flex-1 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-28">
+            <TopBar />
+            {children}
+          </div>
         </div>
         <MiniPlayer />
         <BottomNav />

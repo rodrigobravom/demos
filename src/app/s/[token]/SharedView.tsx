@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { AlbumCover } from "@/components/AlbumCover";
+import { Wordmark } from "@/components/Mark";
 import { MiniPlayer } from "@/components/player/MiniPlayer";
 import { PlayerProvider, usePlayer, type PlayableTrack } from "@/components/player/PlayerProvider";
 import { api } from "@/lib/client/api";
@@ -15,7 +18,14 @@ type SharedViewProps = {
   tracks: SharedTrack[];
 };
 
-function TrackItems({ token, tracks, allowDownload }: Pick<SharedViewProps, "token" | "tracks" | "allowDownload">) {
+function summary(kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
+  const total = tracks.reduce((sum, t) => sum + (t.durationSeconds ?? 0), 0);
+  if (kind === "track") return total > 0 ? `Demo de ${formatDuration(total)}, compartilhada pelo Demos.` : "Demo compartilhada pelo Demos.";
+  const count = tracks.length === 1 ? "1 faixa" : `${tracks.length} faixas`;
+  return total > 0 ? `Projeto com ${count}, ${formatDuration(total)} no total.` : `Projeto com ${count}.`;
+}
+
+function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
   const player = usePlayer();
   const playable: PlayableTrack[] = tracks.map((t) => ({
     ...t,
@@ -23,58 +33,85 @@ function TrackItems({ token, tracks, allowDownload }: Pick<SharedViewProps, "tok
   }));
 
   return (
-    <ul>
-      {tracks.map((t, i) => (
-        <li key={t.id} className="flex items-center gap-2 border-b border-border py-2">
-          <button
-            type="button"
-            aria-label={`Tocar ${t.title}`}
-            onClick={() => player.playQueue(playable, i)}
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
-          >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
-              <svg className="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M7 5v14l12-7z" />
-              </svg>
-            </span>
-            <span className={`truncate font-medium ${player.current?.id === t.id ? "text-accent-hover" : ""}`}>
-              {t.title}
-            </span>
-          </button>
-          {t.durationSeconds !== null && (
-            <span className="shrink-0 text-sm text-muted">{formatDuration(t.durationSeconds)}</span>
-          )}
-          {allowDownload && (
-            <a
-              href={`/api/s/${token}/download/${t.id}`}
-              className="flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm hover:bg-surface-2"
+    <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-44 md:px-8 md:pt-8">
+      <Link href="/" aria-label="Demos, página inicial" className="inline-flex min-h-11 items-center">
+        <Wordmark size={22} />
+      </Link>
+
+      <header className="mt-8 grid gap-8 md:mt-14 md:grid-cols-[minmax(0,420px)_1fr] md:items-end md:gap-12">
+        <AlbumCover name={title} className="w-full max-w-[420px]" />
+        <div className="flex flex-col items-start gap-5">
+          <h1 className="text-[clamp(36px,6vw,72px)] leading-[0.95] font-medium tracking-[-0.035em] break-words">{title}</h1>
+          <p className="num text-base text-muted">{summary(kind, tracks)}</p>
+          {kind === "project" && tracks.length > 1 && (
+            <button
+              type="button"
+              onClick={() => player.playQueue(playable, 0)}
+              className="inline-flex min-h-12 items-center rounded-full bg-text px-7 text-base font-medium text-ground hover:bg-muted active:scale-[0.98]"
             >
-              Baixar
-            </a>
+              Tocar tudo
+            </button>
           )}
-        </li>
-      ))}
-    </ul>
+        </div>
+      </header>
+
+      <section aria-label="Faixas" className="mt-12 md:mt-16">
+        {tracks.length === 0 ? (
+          <p className="rounded-[var(--radius-card)] bg-surface px-4 py-10 text-center text-base text-muted">
+            {MESSAGES.emptyProject}
+          </p>
+        ) : (
+          <ol className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
+            {tracks.map((t, i) => {
+              const current = player.current?.id === t.id;
+              return (
+                <li key={t.id} className="flex min-h-[72px] items-center gap-3 border-b border-rule px-4 py-2 last:border-b-0">
+                  <span className="num w-5 shrink-0 text-right text-sm text-faint">{i + 1}</span>
+                  <button
+                    type="button"
+                    aria-label={`Tocar ${t.title}`}
+                    onClick={() => player.playQueue(playable, i)}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised text-text">
+                      <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                        <path d="M7 5v14l12-7z" />
+                      </svg>
+                    </span>
+                    <span className={`truncate text-base font-medium ${current ? "text-accent" : ""}`}>{t.title}</span>
+                  </button>
+                  {t.durationSeconds !== null && (
+                    <span className="num shrink-0 text-sm text-muted">{formatDuration(t.durationSeconds)}</span>
+                  )}
+                  {allowDownload && (
+                    <a
+                      href={`/api/s/${token}/download/${t.id}`}
+                      className="flex min-h-11 shrink-0 items-center rounded-full bg-raised px-4 text-sm font-medium hover:bg-raised-hover md:min-h-9"
+                    >
+                      Baixar
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      <footer className="mt-16 flex flex-col gap-2 text-base text-muted">
+        <p>Guarde e compartilhe suas próprias demos.</p>
+        <Link href="/" className="self-start font-medium text-text underline underline-offset-4">
+          Conhecer o Demos
+        </Link>
+      </footer>
+    </main>
   );
 }
 
-export function SharedView({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
+export function SharedView(props: SharedViewProps) {
   return (
     <PlayerProvider>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-10 pb-40">
-        <header className="flex flex-col gap-1">
-          <p className="text-sm text-muted">{kind === "project" ? "Projeto compartilhado" : "Demo compartilhada"}</p>
-          <h1 className="text-3xl font-bold tracking-tight break-words">{title}</h1>
-        </header>
-        {tracks.length === 0 ? (
-          <p className="py-10 text-center text-muted">{MESSAGES.emptyProject}</p>
-        ) : (
-          <TrackItems token={token} tracks={tracks} allowDownload={allowDownload} />
-        )}
-        <p className="text-center text-xs text-muted">
-          Enviado pelo <span className="font-semibold text-text">Demos</span>
-        </p>
-      </main>
+      <Album {...props} />
       <MiniPlayer withNav={false} />
     </PlayerProvider>
   );

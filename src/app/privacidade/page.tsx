@@ -42,7 +42,7 @@ export default function PrivacidadePage() {
         <>
           <h2>Contato</h2>
           <p>
-            Dúvidas: <a href={`mailto:${contact}`} className="text-accent-hover underline">{contact}</a>
+            Dúvidas: <a href={`mailto:${contact}`} className="font-medium underline underline-offset-4">{contact}</a>
           </p>
         </>
       )}

@@ -61,18 +61,18 @@ function SharedFilesUpload() {
   return (
     <div className="flex flex-col gap-4">
       {errors.size > 0 && (
-        <p className="rounded-xl border border-danger/40 px-4 py-3 text-sm">
+        <p className="rounded-[var(--radius-card)] bg-negative-bg px-4 py-3 text-sm text-text">
           Estes arquivos não foram enviados. Eles continuam guardados aqui para você tentar de novo.
         </p>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
         {files.map((file, i) => (
-          <li key={i} className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-4 py-3">
+          <li key={i} className="flex flex-col gap-1 border-b border-rule px-4 py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-3">
               <span className="truncate">{file.name}</span>
-              <span className="shrink-0 text-sm text-muted">{formatBytes(file.size)}</span>
+              <span className="num shrink-0 text-sm text-muted">{formatBytes(file.size)}</span>
             </div>
-            {errors.get(file) && <p className="text-sm text-danger">{errors.get(file)}</p>}
+            {errors.get(file) && <p className="text-sm text-negative">{errors.get(file)}</p>}
           </li>
         ))}
       </ul>
@@ -92,7 +92,7 @@ export default function EnviarPage() {
   return (
     <ToastProvider>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-10">
-        <h1 className="text-2xl font-bold">Recebido</h1>
+        <h1 className="text-xl font-semibold">Recebido</h1>
         <SharedFilesUpload />
       </main>
     </ToastProvider>
