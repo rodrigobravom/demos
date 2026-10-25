@@ -1,0 +1,50 @@
+import { apiError, json } from "@/lib/api";
+import { requireUser } from "@/lib/auth";
+import { UPLOAD_URL_TTL } from "@/lib/config";
+import { titleFromFilename } from "@/lib/filename";
+import { MESSAGES } from "@/lib/messages";
+import { presignPut } from "@/lib/storage/r2";
+import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
+import { uploadContentType } from "@/lib/tracks/store";
+import { validateUpload } from "@/lib/validation";
+
+type UploadRequest = { filename?: unknown; size?: unknown; mimeType?: unknown; projectId?: unknown };
+
+export async function POST(req: Request) {
+  const auth = await requireUser(req);
+  if (auth instanceof Response) return auth;
+  const { supabase } = auth;
+
+  const input = (await req.json().catch(() => null)) as UploadRequest | null;
+  if (!input || typeof input.filename !== "string" || typeof input.size !== "number") {
+    return apiError(400, "invalid_body", "Pedido inválido.");
+  }
+  const validation = validateUpload({ filename: input.filename, size: input.size });
+  if (!validation.ok) return apiError(400, validation.code, MESSAGES[validation.code]);
+
+  const mime = typeof input.mimeType === "string" ? input.mimeType : "";
+  const projectId = typeof input.projectId === "string" ? input.projectId : null;
+  const { data, error } = await supabase.rpc("create_upload", {
+    p_title: titleFromFilename(input.filename),
+    p_ext: validation.ext,
+    p_mime: mime,
+    p_size: input.size,
+    p_project_id: projectId,
+  });
+
+  if (error) {
+    if (error.message.includes("quota_exceeded")) {
+      const { data: profile } = await supabase.from("profiles").select("storage_limit_bytes").single();
+      return apiError(413, "quota_exceeded", MESSAGES.quotaExceeded(Number(profile?.storage_limit_bytes ?? 0)));
+    }
+    if (error.message.includes("project_not_found")) {
+      return apiError(404, "project_not_found", "Projeto não encontrado.");
+    }
+    return apiError(500, "internal_error", "Não foi possível iniciar o envio.");
+  }
+
+  const track = data as TrackRow;
+  const contentType = uploadContentType(mime);
+  const uploadUrl = await presignPut(track.original_key, contentType, UPLOAD_URL_TTL);
+  return json({ track: toTrackDTO(track), uploadUrl, contentType }, 201);
+}

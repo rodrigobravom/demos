@@ -1,0 +1,51 @@
+import { apiError, json } from "@/lib/api";
+import { requireUser } from "@/lib/auth";
+import { UPLOAD_URL_TTL } from "@/lib/config";
+import { MESSAGES } from "@/lib/messages";
+import { headObject, presignPut } from "@/lib/storage/r2";
+import { adminClient } from "@/lib/supabase/admin";
+import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
+import { scheduleProcessing } from "@/lib/tracks/schedule";
+import { getOwnTrack, uploadContentType } from "@/lib/tracks/store";
+
+export const runtime = "nodejs";
+export const maxDuration = 300;
+
+const notRetryable = () => apiError(409, "not_retryable", "Esta faixa não pode ser reenviada.");
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser(req);
+  if (auth instanceof Response) return auth;
+  const { id } = await params;
+
+  const track = await getOwnTrack(auth.supabase, id);
+  if (!track) return apiError(404, "not_found", MESSAGES.notFound);
+  if (track.status === "ready" || track.status === "processing") return notRetryable();
+  if (track.status === "failed" && track.failure_reason === "invalid_audio") return notRetryable();
+
+  const admin = adminClient();
+  const original = await headObject(track.original_key);
+
+  // Sem o arquivo (envio interrompido ou recusado): nova URL para enviar de novo.
+  if (track.status === "uploading" || !original) {
+    if (track.status !== "uploading") {
+      await admin.from("tracks").update({ status: "uploading", failure_reason: null }).eq("id", track.id);
+    }
+    const contentType = uploadContentType(track.original_mime);
+    const uploadUrl = await presignPut(track.original_key, contentType, UPLOAD_URL_TTL);
+    return json({ uploadUrl, contentType });
+  }
+
+  // Arquivo presente e conversão falhou: reprocessa.
+  const { data: updated } = await admin
+    .from("tracks")
+    .update({ status: "processing", failure_reason: null })
+    .eq("id", track.id)
+    .eq("status", "failed")
+    .select()
+    .maybeSingle();
+  if (!updated) return notRetryable();
+
+  scheduleProcessing(track.id);
+  return json({ track: toTrackDTO(updated as TrackRow) });
+}
