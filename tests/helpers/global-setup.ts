@@ -1,7 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { CreateBucketCommand, HeadBucketCommand, S3Client } from "@aws-sdk/client-s3";
 
 export default async function setup() {
+  execFileSync("bash", ["tests/fixtures/make-fixtures.sh"], { stdio: "inherit" });
   if (!existsSync(".env.test")) {
     throw new Error("Rode scripts/dev-services.sh antes dos testes de integração.");
   }
