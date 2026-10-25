@@ -4,6 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { StorageBar } from "@/components/StorageBar";
 import { ownerPlayable } from "@/components/player/playable";
 import { usePlayer } from "@/components/player/PlayerProvider";
+import { playableQueue } from "@/components/player/queue";
 import { ShareDialog, type ShareTarget } from "@/components/share/ShareDialog";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
@@ -44,7 +45,10 @@ export default function BibliotecaPage() {
           emptyText={q ? "Nenhuma demo com esse nome." : "Nenhuma demo ainda. Toque em + Enviar para começar."}
           onChange={reload}
           onRetryUpload={uploader.retryUpload}
-          onPlay={(i) => player.playQueue(tracks.map(ownerPlayable), i)}
+          onPlay={(i) => {
+            const { items, start } = playableQueue(tracks, i);
+            player.playQueue(items.map(ownerPlayable), start);
+          }}
           currentTrackId={player.current?.id}
           onShare={(t) => setSharing({ target: { trackId: t.id }, title: t.title })}
         />

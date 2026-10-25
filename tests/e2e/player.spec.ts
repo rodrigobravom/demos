@@ -45,3 +45,60 @@ test("link de áudio expirado: pede um novo e continua tocando", async ({ page }
   expect(playUrlRequests).toBe(2);
   await expect(page.getByText("Não foi possível tocar")).toHaveCount(0);
 });
+
+test("a fila pula faixas que não podem tocar (envio interrompido)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  await uploadReady(page, "tests/fixtures/long.wav", "long", "0:30");
+  // Envio iniciado e nunca concluído: fica "Envio interrompido" entre as duas faixas.
+  await page.evaluate(() =>
+    fetch("/api/uploads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: "quebrada.wav", size: 10, mimeType: "audio/wav" }),
+    }),
+  );
+  await uploadReady(page, "tests/fixtures/tone.wav", "tone", "0:03");
+
+  await page.getByRole("button", { name: "Tocar tone" }).click();
+  const player = page.getByRole("region", { name: "Player" });
+  await expect(player.getByText("long")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => isPlaying(page)).toBe(true);
+  await expect(page.getByText("Não foi possível tocar")).toHaveCount(0);
+});
+
+test("no link público, faixa excluída depois de a página abrir é pulada", async ({ page, browser }) => {
+  test.setTimeout(150_000);
+  await loginViaMagicLink(page);
+  await page.goto("/projetos");
+  await page.getByRole("button", { name: "Novo projeto" }).click();
+  await page.getByLabel("Nome do projeto").fill("Fila");
+  await page.getByRole("button", { name: "Criar" }).click();
+  await page.getByRole("link", { name: /Fila/ }).click();
+  await uploadReady(page, "tests/fixtures/tone.wav", "tone", "0:03");
+  await page.getByRole("listitem").filter({ hasText: "tone" }).getByRole("button", { name: "Mais opções" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Renomear" }).click();
+  await page.getByLabel("Nome da faixa").fill("primeira");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await uploadReady(page, "tests/fixtures/tone.wav", "tone", "0:03");
+  await uploadReady(page, "tests/fixtures/long.wav", "long", "0:30");
+
+  await page.getByRole("button", { name: "Compartilhar projeto" }).click();
+  const link = await page.getByRole("dialog").getByLabel("Link", { exact: true }).inputValue();
+  await page.keyboard.press("Escape");
+
+  const anon = await (await browser.newContext()).newPage();
+  await anon.goto(link);
+  await expect(anon.getByRole("button", { name: "Tocar tone" })).toBeVisible();
+
+  const projectId = new URL(page.url()).pathname.split("/").pop();
+  const { tracks } = await (await page.request.get(`/api/tracks?projectId=${projectId}`)).json();
+  const middle = tracks.find((t: { title: string }) => t.title === "tone");
+  expect((await page.request.delete(`/api/tracks/${middle.id}`)).status()).toBe(204);
+
+  await anon.getByRole("button", { name: "Tocar primeira" }).click();
+  const player = anon.getByRole("region", { name: "Player" });
+  await expect(player.getByText("long")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => isPlaying(anon)).toBe(true);
+});

@@ -33,6 +33,8 @@ export function usePlayer(): Player {
 
 const PLAY_ERROR = "Não foi possível tocar esta faixa.";
 
+type StartOptions = { auto: boolean; retryAt?: number };
+
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [queue, setQueue] = useState<PlayableTrack[]>([]);
@@ -41,62 +43,88 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  // Uma nova URL por faixa quando a atual falha (ex.: link expirado), retomando do mesmo ponto.
-  const retried = useRef(false);
+
+  // Estado lido pelos eventos do <audio>, que não podem depender de closures antigas.
+  const queueRef = useRef<PlayableTrack[]>([]);
+  const indexRef = useRef(0);
+  const autoRef = useRef(false); // true quando a faixa entrou sozinha (fim da anterior)
+  const retried = useRef(false); // já pediu uma URL nova para esta faixa
+  const loadSeq = useRef(0); // ignora carregamentos que terminaram depois de outro começar
   const pendingSeek = useRef<number | null>(null);
+  const startRef = useRef<(i: number, opts: StartOptions) => void>(() => {});
   const current = queue[index] ?? null;
 
-  const load = useCallback(async (track: PlayableTrack, resumeAt: number | null) => {
-    const el = audio.current;
-    if (!el) return;
-    setError(null);
-    let url: string;
-    try {
-      url = await track.getUrl();
-    } catch {
-      setError(PLAY_ERROR);
-      return;
-    }
-    pendingSeek.current = resumeAt;
-    el.src = url;
-    // Falhas ao carregar o áudio chegam pelo evento "error" (que tenta uma URL nova);
-    // aqui só importa o navegador bloquear o play.
-    el.play().then(
-      () => setError(null),
-      (e: Error) => e.name === "NotAllowedError" && setError(PLAY_ERROR),
-    );
+  // A faixa atual não toca: na reprodução automática pula para a próxima; senão avisa.
+  const fail = useCallback(() => {
+    const i = nextIndex(queueRef.current.length, indexRef.current);
+    if (autoRef.current && i !== null) startRef.current(i, { auto: true });
+    else setError(PLAY_ERROR);
   }, []);
 
-  const playAt = useCallback(
-    (tracks: PlayableTrack[], i: number) => {
-      retried.current = false;
+  const start = useCallback(
+    async (i: number, opts: StartOptions) => {
+      const el = audio.current;
+      const track = queueRef.current[i];
+      if (!el || !track) return;
+      const seq = ++loadSeq.current;
+      const isRetry = opts.retryAt !== undefined;
+      indexRef.current = i;
+      autoRef.current = opts.auto;
+      if (!isRetry) retried.current = false;
       setIndex(i);
-      setCurrentTime(0);
-      setDuration(tracks[i]?.durationSeconds ?? 0);
-      if (tracks[i]) load(tracks[i], null);
+      setError(null);
+      if (!isRetry) {
+        setCurrentTime(0);
+        setDuration(track.durationSeconds ?? 0);
+      }
+
+      // Para o áudio anterior antes de buscar o próximo, para não tocar uma faixa com o nome de outra.
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+
+      let url: string;
+      try {
+        url = await track.getUrl();
+      } catch {
+        if (seq === loadSeq.current) fail();
+        return;
+      }
+      if (seq !== loadSeq.current) return;
+      pendingSeek.current = opts.retryAt ?? null;
+      el.src = url;
+      // Falhas ao carregar o áudio chegam pelo evento "error"; aqui só importa o navegador bloquear o play.
+      el.play().then(
+        () => setError(null),
+        (e: Error) => e.name === "NotAllowedError" && setError(PLAY_ERROR),
+      );
     },
-    [load],
+    [fail],
   );
+  useEffect(() => {
+    startRef.current = start;
+  }, [start]);
 
   const playQueue = useCallback(
     (tracks: PlayableTrack[], startIndex: number) => {
+      queueRef.current = tracks;
       setQueue(tracks);
-      playAt(tracks, startIndex);
+      start(startIndex, { auto: false });
     },
-    [playAt],
+    [start],
   );
 
   const next = useCallback(() => {
-    const i = nextIndex(queue.length, index);
-    if (i !== null) playAt(queue, i);
-  }, [queue, index, playAt]);
+    const i = nextIndex(queueRef.current.length, indexRef.current);
+    if (i !== null) start(i, { auto: false });
+  }, [start]);
 
   const prev = useCallback(() => {
     const el = audio.current;
-    const i = prevIndex(queue.length, index, el?.currentTime ?? 0);
-    if (i === index && el) el.currentTime = 0;
-    else playAt(queue, i);
-  }, [queue, index, playAt]);
+    const i = prevIndex(queueRef.current.length, indexRef.current, el?.currentTime ?? 0);
+    if (i === indexRef.current && el) el.currentTime = 0;
+    else start(i, { auto: false });
+  }, [start]);
 
   const toggle = useCallback(() => {
     const el = audio.current;
@@ -109,15 +137,22 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (audio.current) audio.current.currentTime = sec;
   }, []);
 
+  const onEnded = useCallback(() => {
+    const i = nextIndex(queueRef.current.length, indexRef.current);
+    if (i !== null) start(i, { auto: true });
+  }, [start]);
+
+  // Erro ao carregar o áudio (ex.: URL expirada): pede uma URL nova uma vez e retoma do mesmo ponto.
   const onError = useCallback(() => {
-    if (!current) return;
+    const el = audio.current;
+    if (!el || !el.getAttribute("src")) return;
     if (retried.current) {
-      setError(PLAY_ERROR);
+      fail();
       return;
     }
     retried.current = true;
-    load(current, audio.current?.currentTime || null);
-  }, [current, load]);
+    start(indexRef.current, { auto: autoRef.current, retryAt: el.currentTime || 0 });
+  }, [fail, start]);
 
   // Controles na tela de bloqueio e nos fones (Media Session API).
   useEffect(() => {
@@ -149,16 +184,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         preload="metadata"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
-        onEnded={next}
+        onEnded={onEnded}
         onError={onError}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
           if (Number.isFinite(el.duration)) setDuration(el.duration);
-          if (pendingSeek.current !== null) {
-            el.currentTime = pendingSeek.current;
-            pendingSeek.current = null;
-          }
+          if (pendingSeek.current) el.currentTime = pendingSeek.current;
+          pendingSeek.current = null;
         }}
       />
     </PlayerContext>
