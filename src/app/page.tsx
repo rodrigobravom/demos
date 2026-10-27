@@ -24,7 +24,7 @@ export default function Home() {
         className="relative grid min-h-[100svh] grid-rows-[auto_1fr_auto_auto] px-4 pt-5 pb-5 md:grid-cols-[1fr_auto] md:grid-rows-[auto_1fr_auto] md:gap-x-8 md:px-8 md:pt-8 md:pb-6"
       >
         <nav aria-label="Topo" className="absolute top-5 right-4 z-10 flex items-center gap-5 text-base md:top-8 md:right-8">
-          <Link href="/" aria-label="Demos, página inicial" className="hidden sm:inline-flex">
+          <Link href="/" aria-label="MyDemos, página inicial" className="hidden sm:inline-flex">
             <Wordmark size={22} />
           </Link>
           <a href="#como-funciona" className="hidden min-h-11 items-center text-muted hover:text-text sm:flex">
@@ -111,9 +111,9 @@ export default function Home() {
         </div>
         <div>
           <p aria-hidden data-reveal className="text-[26vw] leading-[0.8] font-medium tracking-[-0.06em] md:text-[19vw]">
-            Demos
+            MyDemos
           </p>
-          <p className="mt-6 text-sm text-faint">© 2026 Demos</p>
+          <p className="mt-6 text-sm text-faint">© 2026 MyDemos</p>
         </div>
       </footer>
     </>

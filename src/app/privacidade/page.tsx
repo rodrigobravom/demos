@@ -1,12 +1,12 @@
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata = { title: "Privacidade — Demos" };
+export const metadata = { title: "Privacidade — MyDemos" };
 
 export default function PrivacidadePage() {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <LegalPage title="Privacidade">
-      <p>Este texto explica, de forma simples, quais dados o Demos guarda e por quê.</p>
+      <p>Este texto explica, de forma simples, quais dados o MyDemos guarda e por quê.</p>
 
       <h2>O que guardamos</h2>
       <ul>

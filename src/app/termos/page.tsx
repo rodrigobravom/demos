@@ -1,11 +1,11 @@
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata = { title: "Termos de uso — Demos" };
+export const metadata = { title: "Termos de uso — MyDemos" };
 
 export default function TermosPage() {
   return (
     <LegalPage title="Termos de uso">
-      <p>Ao usar o Demos, você concorda com estes termos.</p>
+      <p>Ao usar o MyDemos, você concorda com estes termos.</p>
 
       <h2>Seu conteúdo</h2>
       <p>
@@ -24,7 +24,7 @@ export default function TermosPage() {
 
       <h2>Serviço</h2>
       <p>
-        O Demos é oferecido como está. Mantenha cópias dos seus arquivos importantes; não nos responsabilizamos por
+        O MyDemos é oferecido como está. Mantenha cópias dos seus arquivos importantes; não nos responsabilizamos por
         perdas.
       </p>
     </LegalPage>

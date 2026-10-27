@@ -9,13 +9,13 @@ type Props = { params: Promise<{ token: string }> };
 // Metadados e página leem o mesmo link uma vez só por requisição.
 const loadShared = cache(getSharedItem);
 
-const DESCRIPTION = "Demo compartilhada no Demos";
+const DESCRIPTION = "Demo compartilhada no MyDemos";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   const item = await loadShared(token);
   return {
-    title: item ? `${item.title} — Demos` : "Demos",
+    title: item ? `${item.title} — MyDemos` : "MyDemos",
     description: DESCRIPTION,
     robots: { index: false, follow: false },
     // Definir openGraph aqui substitui o da raiz, então a imagem padrão é repetida.
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? {
           title: item.title,
           description: DESCRIPTION,
-          siteName: "Demos",
+          siteName: "MyDemos",
           images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
         }
       : undefined,

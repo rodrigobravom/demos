@@ -1,11 +1,11 @@
-# Demos
+# MyDemos
 
 Biblioteca de demos para cantores, músicos e produtores. Você sobe o arquivo de áudio, dá o nome que quiser, organiza
 por projeto/álbum, ouve pelo celular e manda um link para quem quiser ouvir. O download por link é opcional e
 controlado por você.
 
 - **Site instalável**: no celular, abra o site e use "Adicionar à tela inicial".
-- **Android**: depois de instalado, o Demos aparece no "Compartilhar" (ex.: segure um áudio no WhatsApp → Compartilhar → Demos).
+- **Android**: depois de instalado, o MyDemos aparece no "Compartilhar" (ex.: segure um áudio no WhatsApp → Compartilhar → MyDemos).
 - **Tema escuro**, interface em português.
 
 > Sem download, quem recebe o link não tem botão para baixar o arquivo. Como o áudio toca no navegador, alguém com

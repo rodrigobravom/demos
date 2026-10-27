@@ -5,7 +5,7 @@ import { Wordmark } from "../Mark";
 export function TopBar() {
   return (
     <header className="flex h-12 items-center border-b border-border px-4 md:hidden">
-      <Link href="/biblioteca" aria-label="Demos, ir para a biblioteca">
+      <Link href="/biblioteca" aria-label="MyDemos, ir para a biblioteca">
         <Wordmark size={22} />
       </Link>
     </header>

@@ -157,7 +157,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   // Controles na tela de bloqueio e nos fones (Media Session API).
   useEffect(() => {
     if (!("mediaSession" in navigator) || !current) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: current.title, artist: "Demos" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: current.title, artist: "MyDemos" });
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       ["play", () => audio.current?.play()],
       ["pause", () => audio.current?.pause()],

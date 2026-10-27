@@ -20,11 +20,11 @@ type SharedViewProps = {
 
 function summary(kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
   const total = tracks.reduce((sum, t) => sum + (t.durationSeconds ?? 0), 0);
-  if (kind === "track") return total > 0 ? `Demo de ${formatDuration(total)}, compartilhada pelo Demos.` : "Demo compartilhada pelo Demos.";
+  if (kind === "track") return total > 0 ? `Demo de ${formatDuration(total)}, compartilhada pelo MyDemos.` : "Demo compartilhada pelo MyDemos.";
   const count = tracks.length === 1 ? "1 faixa" : `${tracks.length} faixas`;
   return total > 0
-    ? `Projeto com ${count}, ${formatDuration(total)} no total, compartilhado pelo Demos.`
-    : `Projeto com ${count}, compartilhado pelo Demos.`;
+    ? `Projeto com ${count}, ${formatDuration(total)} no total, compartilhado pelo MyDemos.`
+    : `Projeto com ${count}, compartilhado pelo MyDemos.`;
 }
 
 function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
@@ -36,7 +36,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-44 md:px-8 md:pt-8">
-      <Link href="/" aria-label="Demos, página inicial" className="inline-flex min-h-11 items-center">
+      <Link href="/" aria-label="MyDemos, página inicial" className="inline-flex min-h-11 items-center">
         <Wordmark size={22} />
       </Link>
 
@@ -103,7 +103,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
       <footer className="mt-16 flex flex-col gap-2 text-base text-muted">
         <p>Guarde e compartilhe suas próprias demos.</p>
         <Link href="/" className="self-start font-medium text-text underline underline-offset-4">
-          Conhecer o Demos
+          Conhecer o MyDemos
         </Link>
       </footer>
     </main>

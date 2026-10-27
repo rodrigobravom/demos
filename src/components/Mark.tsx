@@ -8,7 +8,7 @@ export function Mark({ size = 24 }: { size?: number }) {
       <rect x="20" y="25" width="26" height="4" rx="2" fill="#f2b33d" />
       <circle cx="31" cy="58" r="11" fill="none" stroke="#141414" strokeWidth={size < 40 ? 6 : 5} />
       <circle cx="57" cy="58" r="11" fill="none" stroke="#141414" strokeWidth={size < 40 ? 6 : 5} />
-      {size >= 40 && <circle cx="72" cy="20" r="3" fill="#e5484d" />}
+      {size >= 40 && <circle cx="65" cy="23" r="3.5" fill="#e5484d" />}
     </svg>
   );
 }

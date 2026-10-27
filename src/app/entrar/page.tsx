@@ -11,7 +11,7 @@ export default function EntrarPage() {
     <>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 px-4 py-12">
         <div className="flex flex-col items-center gap-6 text-center">
-          <Link href="/" aria-label="Demos, página inicial">
+          <Link href="/" aria-label="MyDemos, página inicial">
             <Wordmark size={32} />
           </Link>
           <div>

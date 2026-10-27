@@ -129,8 +129,8 @@ export function Chapters() {
       <Chapter
         id="capitulo-app"
         title="Fica no celular como um app"
-        sentence="Adicione o Demos à tela inicial. No Android, segure um áudio no WhatsApp, toque em Compartilhar e escolha o Demos."
-        link={{ href: "/entrar", label: "Abrir o Demos" }}
+        sentence="Adicione o MyDemos à tela inicial. No Android, segure um áudio no WhatsApp, toque em Compartilhar e escolha o MyDemos."
+        link={{ href: "/entrar", label: "Abrir o MyDemos" }}
         ground={THIRD}
         layout="right"
       >

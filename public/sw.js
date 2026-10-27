@@ -1,4 +1,4 @@
-// Service worker do Demos: só recebe arquivos do "Compartilhar" do Android.
+// Service worker do MyDemos: só recebe arquivos do "Compartilhar" do Android.
 // Não faz cache offline; qualquer outra requisição segue direto para a rede.
 const DB_NAME = "demos-share";
 const STORE = "files";

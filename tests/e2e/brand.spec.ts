@@ -15,3 +15,11 @@ test("marca MyDemos: título, fontes e fundo grafite", async ({ page }) => {
   expect(fonts).toMatch(/Onest/);
   await expect(page.getByText("MYDEMOS").first()).toBeVisible();
 });
+
+test("ícones e imagem de compartilhamento respondem como PNG", async ({ request }) => {
+  for (const path of ["/icons/192", "/icons/512", "/apple-icon", "/opengraph-image"]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()["content-type"], path).toBe("image/png");
+  }
+});

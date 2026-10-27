@@ -7,7 +7,7 @@ export default function SharedNotFound() {
       <h1 className="text-2xl font-medium">{MESSAGES.linkUnavailable}</h1>
       <p className="max-w-[40ch] text-base text-muted">Quem compartilhou desativou este link ou excluiu a demo.</p>
       <Link href="/" className="min-h-11 py-3 text-base font-medium underline underline-offset-4">
-        Conhecer o Demos
+        Conhecer o MyDemos
       </Link>
     </main>
   );

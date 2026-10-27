@@ -5,7 +5,13 @@ import { loginViaMagicLink } from "../helpers/e2e-login";
 
 test("manifest instalável com share_target e ícones PNG", async ({ request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
-  expect(manifest).toMatchObject({ name: "Demos", display: "standalone", start_url: "/biblioteca" });
+  expect(manifest).toMatchObject({
+    name: "MyDemos",
+    short_name: "MyDemos",
+    display: "standalone",
+    start_url: "/biblioteca",
+    theme_color: "#141414",
+  });
   expect(manifest.share_target).toMatchObject({ action: "/share-target", method: "POST", enctype: "multipart/form-data" });
   const icon = await request.get("/icons/192");
   expect(icon.headers()["content-type"]).toBe("image/png");

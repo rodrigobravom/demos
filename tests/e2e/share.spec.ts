@@ -37,7 +37,9 @@ test("compartilhar faixa: tocar sem login, download opcional e desativar", async
   await expect.poll(() => anon.evaluate(() => !document.querySelector("audio")!.paused)).toBe(true);
   await expect(anon.getByRole("link", { name: "Baixar" })).toHaveCount(0);
 
+  await expect(anon).toHaveTitle("tone — MyDemos");
   const html = await (await anon.request.get(link)).text();
+  expect(html).toContain('content="Demo compartilhada no MyDemos"');
   expect(html).toContain("noindex");
   expect(html).toContain('property="og:title"');
   expect(html).toMatch(/property="og:image" content="http:\/\/localhost:3000\/opengraph-image/);

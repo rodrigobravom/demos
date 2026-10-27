@@ -1,7 +1,7 @@
 import { AlbumCover } from "../AlbumCover";
 import { Mark } from "../Mark";
 
-// Pedaços da interface real do Demos, com conteúdo de exemplo, para a página inicial.
+// Pedaços da interface real do MyDemos, com conteúdo de exemplo, para a página inicial.
 // data-ui marca cada um como interface (a taste-skill aceita bordas e linhas dentro deles).
 
 const SAMPLE_TRACKS = [
@@ -65,7 +65,7 @@ export function LibraryFragment() {
     <div data-ui className={`${frame} max-w-[340px]`}>
       <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-semibold">
         <Mark size={20} />
-        Demos
+        MyDemos
       </div>
       <div className="px-4 pt-4 pb-2">
         <p className="text-base font-semibold">Biblioteca</p>
