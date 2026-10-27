@@ -60,6 +60,35 @@ test.describe("computador", () => {
     await expect(phone.getByText(MESSAGES.linkUnavailable)).toBeVisible();
   });
 
+  test("a abertura se mexe: carretéis giram e a tela troca de demo", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator("main > section").first();
+    const running = await hero.evaluate(
+      (el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length,
+    );
+    expect(running).toBeGreaterThan(0);
+    await expect(hero.locator('[data-part="screen-layer"][data-active]')).toContainText("Beat 92 BPM", {
+      timeout: 9000,
+    });
+  });
+
+  test("com movimento reduzido nada fica animando e as três cenas aparecem inteiras", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    const running = await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === "running").length,
+    );
+    expect(running).toBe(0);
+    for (const scene of ["scene-library", "scene-steps", "scene-link"])
+      await expect(page.locator(`[data-scene="${scene}"]`)).toHaveClass(/is-rest/);
+    for (const name of [/Tudo que você grava/, /Por fim, mande/, /O download/]) {
+      const heading = page.getByRole("heading", { name });
+      await heading.scrollIntoViewIfNeeded();
+      await expect(heading).toBeVisible();
+    }
+  });
+
   test("de 1440 para 390, as etapas empilham sem rolagem horizontal", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);

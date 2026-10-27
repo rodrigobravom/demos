@@ -166,7 +166,7 @@ export function Features() {
     <section aria-labelledby="recursos-titulo" className="px-4 py-28 md:px-8 md:py-40">
       <div className="grid gap-10 xl:grid-cols-12 xl:gap-x-[10px]">
         <div className="xl:col-span-4">
-          <h2 id="recursos-titulo" className="font-display text-head tracking-[-0.03em] uppercase">
+          <h2 id="recursos-titulo" data-reveal className="font-display text-head tracking-[-0.03em] uppercase">
             <span className="block">{features.title[0]}</span>
             <span className="block">{features.title[1]}</span>
           </h2>
@@ -179,7 +179,12 @@ export function Features() {
             const Art = ART[f.id];
             const wide = WIDE.has(f.id);
             return (
-              <li key={f.id} className={`row-span-2 grid grid-rows-subgrid ${wide ? "col-span-2" : ""}`}>
+              <li
+                key={f.id}
+                data-reveal
+                style={{ "--delay": `${i * 90}ms` } as React.CSSProperties}
+                className={`row-span-2 grid grid-rows-subgrid ${wide ? "col-span-2" : ""}`}
+              >
                 <div
                   className={`relative overflow-hidden rounded-[var(--radius-card)] ${FIELDS[i % 3]} ${wide ? "aspect-[8/5] md:aspect-auto" : "aspect-[4/5]"}`}
                 >

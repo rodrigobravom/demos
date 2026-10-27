@@ -23,7 +23,7 @@ export function Covers() {
           Tablet: o título em cima; embaixo, o campo e as capas pequenas ao lado da capa grande. */}
       <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 xl:items-center">
         <div className="md:col-span-12 xl:col-span-7 xl:row-start-1 xl:self-end">
-          <h2 id="capas-titulo" className="font-display text-head tracking-[-0.03em] uppercase">
+          <h2 id="capas-titulo" data-reveal className="font-display text-head tracking-[-0.03em] uppercase">
             <span className="block">{covers.title[0]}</span>
             <span className="block">{covers.title[1]}</span>
           </h2>
@@ -38,8 +38,8 @@ export function Covers() {
             className="min-h-12 w-full max-w-[26rem] rounded-[var(--radius-control)] border-2 border-text/35 bg-transparent px-4 text-base text-text outline-none focus:border-text"
           />
           <ul aria-label="Outros projetos" className="mt-12 grid w-full max-w-[26rem] grid-cols-3 gap-3">
-            {covers.others.map((other) => (
-              <li key={other}>
+            {covers.others.map((other, i) => (
+              <li key={other} data-reveal="grow" style={{ "--delay": `${150 + i * 140}ms` } as React.CSSProperties}>
                 <AlbumCover name={other} showName={false} />
                 <p className="mt-2 truncate text-small text-muted">{other}</p>
               </li>
@@ -47,7 +47,10 @@ export function Covers() {
           </ul>
         </div>
         <div className="flex justify-end md:col-span-7 xl:col-span-5 xl:col-start-8 xl:row-span-2 xl:row-start-1">
-          <AlbumCover name={shown} className="w-full xl:max-w-[min(100%,76svh)]" />
+          {/* A capa é a peça real do app (a mesma da tela do projeto): um fragmento de interface. */}
+          <div data-ui className="w-full xl:max-w-[min(100%,76svh)]">
+            <AlbumCover name={shown} className="w-full" />
+          </div>
         </div>
       </div>
     </section>

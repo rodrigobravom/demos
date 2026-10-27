@@ -221,6 +221,38 @@ body {
   opacity: 0.4;
   transform: scale(0.94);
 }
+/* Letras do MYDEMOS do rodapé: cada uma sobe de dentro da própria linha, que as corta (máscara). */
+[data-reveal="letters"] > span {
+  display: inline-block;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal-ready [data-reveal="letters"]:not([data-shown]) > span {
+  transform: translateY(105%);
+}
+
+/* O medidor de 2 GB dos recursos enche quando o quadro aparece. */
+[data-part="meter-fill"] {
+  transform-box: fill-box;
+  transform-origin: left;
+  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) 300ms;
+}
+.reveal-ready [data-reveal]:not([data-shown]) [data-part="meter-fill"] {
+  transform: scaleX(0);
+}
+
+/* O gravador da abertura: troca cruzada lenta entre as demos da tela e a luz REC piscando devagar. */
+.screen-fade {
+  transition: opacity 1600ms ease-in-out;
+}
+.rec-blink {
+  animation: rec-blink 2400ms ease-in-out infinite;
+}
+@keyframes rec-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
 
 /* Régua das etapas: trilho desenhado por baixo, controle transparente com um quadrado âmbar. */
 .stage-range {
@@ -425,6 +457,13 @@ html.js .scene.is-live > .scene-stage {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Nada espera a rolagem para aparecer. */
+  .reveal-ready [data-reveal]:not([data-shown]),
+  .reveal-ready [data-reveal]:not([data-shown]) > span,
+  .reveal-ready [data-reveal]:not([data-shown]) [data-part="meter-fill"] {
+    opacity: 1;
+    transform: none;
+  }
   html.js .scene.is-live {
     height: auto;
   }

@@ -2,6 +2,7 @@ import { Closing, Footer } from "@/components/landing/Closing";
 import { Covers } from "@/components/landing/Covers";
 import { Features } from "@/components/landing/Features";
 import { Hero } from "@/components/landing/Hero";
+import { RevealObserver } from "@/components/landing/RevealObserver";
 import { LibraryScene } from "@/components/landing/sections/LibraryScene";
 import { LinkScene } from "@/components/landing/sections/LinkScene";
 import { StepsScene } from "@/components/landing/sections/StepsScene";
@@ -12,6 +13,7 @@ import { StepsScene } from "@/components/landing/sections/StepsScene";
 export default function Home() {
   return (
     <>
+      <RevealObserver />
       <main>
         <Hero />
         <LibraryScene />

@@ -2,8 +2,11 @@ import Link from "next/link";
 import { Recorder } from "../brand/Recorder";
 import { buttonStyles } from "../ui/buttonStyles";
 import { LANDING } from "./copy";
+import { ScrollTurn } from "./ScrollTurn";
 
 const { closing, footer } = LANDING;
+
+const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 
 // O close do gravador que serve de último retrato: a grade do alto-falante, o botão giratório e a luz REC.
 function SpeakerCloseUp() {
@@ -42,26 +45,32 @@ export function Closing() {
           data-part="recorder"
           className="pointer-events-none absolute top-[6%] left-[-22vw] w-[118vw] rotate-[24deg] md:top-[2%] md:left-[-6vw] md:w-[min(54vw,96svh)]"
         >
-          <Recorder
-            screen={{
-              top: "Primeiro EP",
-              title: "Voz guia, refrão",
-              progress: 0.42,
-              left: "1:21",
-              right: "3:12",
-            }}
-          />
+          <ScrollTurn>
+            <Recorder
+              screen={{
+                top: "Primeiro EP",
+                title: "Voz guia, refrão",
+                progress: 0.42,
+                left: "1:21",
+                right: "3:12",
+              }}
+            />
+          </ScrollTurn>
         </div>
       </div>
       <div className="order-first flex flex-col items-start px-4 pt-24 pb-12 md:order-2 md:col-span-5 md:self-center md:px-0 md:py-24 md:pr-8 xl:col-span-3 xl:col-start-10">
-        <h2 id="comece-titulo" className="font-display text-head tracking-[-0.03em] uppercase md:text-lead">
+        <h2 id="comece-titulo" data-reveal className="font-display text-head tracking-[-0.03em] uppercase md:text-lead">
           <span className="block">{closing.title[0]}</span>
           <span className="block">{closing.title[1]}</span>
         </h2>
-        <p className="mt-5 max-w-[34ch] text-body">{closing.sentence}</p>
-        <Link href="/entrar" className={`${buttonStyles.cta} mt-7 w-full sm:w-auto`}>
-          {closing.action}
-        </Link>
+        <p data-reveal style={delay(100)} className="mt-5 max-w-[34ch] text-body">
+          {closing.sentence}
+        </p>
+        <div data-reveal style={delay(200)} className="mt-7 w-full sm:w-auto">
+          <Link href="/entrar" className={`${buttonStyles.cta} w-full sm:w-auto`}>
+            {closing.action}
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -89,11 +98,18 @@ export function Footer() {
       </div>
       {/* O MYDEMOS mede 6,8em: com a largura do contêiner dividida por 6,85, ele ocupa a linha inteira em qualquer tela. */}
       <div className="relative mt-auto px-4 pb-5 [container-type:inline-size] md:px-8 md:pb-8">
+        {/* As letras sobem de dentro da própria linha (a linha corta o que está abaixo dela); quem observa a
+            entrada é a linha inteira, porque uma letra escondida pelo corte nunca "entra" na tela. */}
         <p
           aria-hidden
-          className="font-display text-[calc(100cqi/6.85)] leading-[0.8] tracking-[-0.03em] whitespace-nowrap uppercase"
+          data-reveal="letters"
+          className="overflow-hidden pt-[0.04em] font-display text-[calc(100cqi/6.85)] leading-[0.8] tracking-[-0.03em] whitespace-nowrap uppercase"
         >
-          MyDemos
+          {[..."MYDEMOS"].map((letter, i) => (
+            <span key={i} style={delay(i * 60)}>
+              {letter}
+            </span>
+          ))}
         </p>
         <p className="mt-5 text-small">{footer.legal}</p>
       </div>
