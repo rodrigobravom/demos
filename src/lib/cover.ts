@@ -127,7 +127,7 @@ const DRAW: Record<Composition, Draw> = {
   },
   // Dois semicírculos que se olham, e uma linha de chão.
   metades: (r, a, b) => {
-    const R = between(r, 58, 84);
+    const R = between(r, 68, 96);
     const top = TITLE_BAND + between(r, 14, 34);
     const x0 = between(r, 120, 300 - 2 * R);
     const base = between(r, 270, 296);
@@ -178,9 +178,10 @@ const DRAW: Record<Composition, Draw> = {
     const top = TITLE_BAND + between(r, 28, 70);
     const run = 340 - top;
     const stripes = whole(r, 4, 7);
-    const thick = between(r, 12, 22);
+    const thick = between(r, 14, 26);
     const step = thick * between(r, 1.6, 2.2);
-    const start = between(r, -run, -run + 120);
+    // O grupo de faixas cruza o meio da capa: o centro do topo dele cai entre x 140 e 240.
+    const start = between(r, 140, 240) - run - (stripes * step) / 2;
     const shapes: Shape[] = [];
     for (let i = 0; i < stripes; i++) {
       const x = start + i * step;
@@ -216,7 +217,7 @@ const DRAW: Record<Composition, Draw> = {
     const lines = whole(r, 5, 8);
     const amp = between(r, 7, 16);
     const wave = between(r, 64, 110);
-    const width = between(r, 5, 10);
+    const width = between(r, 7, 11);
     const first = TITLE_BAND + 22 + amp;
     const gap = (300 - first) / lines;
     const shapes: Shape[] = [];

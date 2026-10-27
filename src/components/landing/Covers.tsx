@@ -7,8 +7,8 @@ import { LANDING } from "./copy";
 
 const { covers } = LANDING;
 
-// A coisa viva da página: o visitante escreve o nome do álbum e a capa nasce, com o campo inteiro
-// no tom escuro dela. Embaixo do campo, as capas de outros três projetos.
+// A coisa viva da página: o visitante escreve o nome do álbum e a capa nasce, com a seção inteira
+// num tom escuro tirado do fundo dela. Embaixo do campo, as capas de outros três projetos.
 export function Covers() {
   const [name, setName] = useState<string>(covers.initial);
   const shown = name.trim() || covers.initial;
@@ -17,7 +17,7 @@ export function Covers() {
     <section
       aria-labelledby="capas-titulo"
       className="overflow-hidden px-4 py-24 transition-colors duration-500 md:px-8 md:py-32"
-      style={{ background: `hsl(${coverArt(shown).hue} 30% 9%)` }}
+      style={{ background: `color-mix(in oklab, ${coverArt(shown).palette.ground} 14%, var(--color-ground))` }}
     >
       {/* Computador largo: texto, campo e capas pequenas à esquerda, a capa grande à direita ocupando as duas linhas.
           Tablet: o título em cima; embaixo, o campo e as capas pequenas ao lado da capa grande. */}

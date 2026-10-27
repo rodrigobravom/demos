@@ -41,6 +41,15 @@ test("a capa muda conforme o nome digitado, até 40 caracteres", async ({ page }
   await expectNoHorizontalScroll(page);
 });
 
+test("nome de 40 caracteres na capa termina com reticências", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Nome do álbum").fill("Noite de domingo no estúdio do vizinho!!");
+  const label = page.getByRole("img", { name: /^Capa de Noite/ }).locator("[data-part=cover-name]");
+  await expect(label).toHaveCSS("text-overflow", "ellipsis");
+  expect(await label.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await expectNoHorizontalScroll(page);
+});
+
 test("sem JavaScript, todas as seções aparecem", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/");
