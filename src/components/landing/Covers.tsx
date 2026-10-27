@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { coverArt } from "@/lib/cover";
+import { coverArt, randomCoverSeed } from "@/lib/cover";
+import { buttonStyles } from "../ui/buttonStyles";
 import { AlbumCover } from "../AlbumCover";
 import { LANDING } from "./copy";
 
@@ -11,13 +12,15 @@ const { covers } = LANDING;
 // num tom escuro tirado do fundo dela. Embaixo do campo, as capas de outros três projetos.
 export function Covers() {
   const [name, setName] = useState<string>(covers.initial);
+  // "Outra arte" sorteia uma semente só na tela (nada é salvo); digitar volta para a arte do nome.
+  const [seed, setSeed] = useState<number | null>(null);
   const shown = name.trim() || covers.initial;
 
   return (
     <section
       aria-labelledby="capas-titulo"
       className="overflow-hidden px-4 py-24 transition-colors duration-500 md:px-8 md:py-32"
-      style={{ background: `color-mix(in oklab, ${coverArt(shown).palette.ground} 14%, var(--color-ground))` }}
+      style={{ background: `color-mix(in oklab, ${coverArt(shown, seed).palette.ground} 14%, var(--color-ground))` }}
     >
       {/* Computador largo: texto, campo e capas pequenas à esquerda, a capa grande à direita ocupando as duas linhas.
           Tablet: o título em cima; embaixo, o campo e as capas pequenas ao lado da capa grande. */}
@@ -30,13 +33,25 @@ export function Covers() {
           <p className="mt-6 max-w-[36ch] text-body">{covers.sentence}</p>
         </div>
         <div className="flex flex-col items-start md:col-span-5 md:self-end xl:col-span-7 xl:row-start-2 xl:self-start">
-          <input
-            aria-label="Nome do álbum"
-            value={name}
-            maxLength={40}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-12 w-full max-w-[26rem] rounded-[var(--radius-control)] border-2 border-text/35 bg-transparent px-4 text-base text-text outline-none focus:border-text"
-          />
+          <div className="flex w-full max-w-[34rem] gap-2">
+            <input
+              aria-label="Nome do álbum"
+              value={name}
+              maxLength={40}
+              onChange={(e) => {
+                setName(e.target.value);
+                setSeed(null);
+              }}
+              className="min-h-12 min-w-0 flex-1 rounded-[var(--radius-control)] border-2 border-text/35 bg-transparent px-4 text-base text-text outline-none focus:border-text"
+            />
+            <button
+              type="button"
+              className={`${buttonStyles.secondary} shrink-0`}
+              onClick={() => setSeed(randomCoverSeed())}
+            >
+              {covers.another}
+            </button>
+          </div>
           {/* A grade da tela Projetos do app, com outros três projetos: um fragmento de interface. */}
           <ul data-ui aria-label="Outros projetos" className="mt-12 grid w-full max-w-[36rem] grid-cols-3 gap-x-[14px]">
             {covers.others.map((other, i) => (
@@ -57,7 +72,7 @@ export function Covers() {
         <div className="flex justify-end md:col-span-7 xl:col-span-5 xl:col-start-8 xl:row-span-2 xl:row-start-1">
           {/* A capa é a peça real do app (a mesma da tela do projeto): um fragmento de interface. */}
           <div data-ui className="w-full xl:max-w-[min(100%,76svh)]">
-            <AlbumCover name={shown} className="w-full" />
+            <AlbumCover name={shown} seed={seed} className="w-full" />
           </div>
         </div>
       </div>

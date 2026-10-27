@@ -97,6 +97,7 @@ export const LANDING = {
     title: ["Cada projeto", "ganha uma capa"],
     sentence: "A arte nasce do nome do projeto. Escreva o nome do seu e veja. Não gostou? Peça outra.",
     initial: "Primeiro EP",
+    another: "Outra arte",
     // Como na tela Projetos do app: capa, nome e quantas faixas.
     others: [
       { name: "Verão 2026", tracks: "4 faixas" },

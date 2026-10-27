@@ -1,20 +1,15 @@
 import { describe, expect, test } from "vitest";
-import {
-  COMPOSITIONS,
-  coverArt,
-  isCoverSeed,
-  nameSeed,
-  PALETTES,
-  randomCoverSeed,
-  TITLE_BAND,
-} from "@/lib/cover";
+import { COMPOSITIONS, coverArt, isCoverSeed, nameSeed, PALETTES, randomCoverSeed, TITLE_BAND } from "@/lib/cover";
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 // Matiz e saturação HSL (0–360, 0–1).
 function hueSat(hex: string): [number, number] {
   const [r, g, b] = rgb(hex);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    d = max - min,
+    l = (max + min) / 2;
   if (d === 0) return [0, 0];
   const s = d / (1 - Math.abs(2 * l - 1));
   const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
@@ -56,7 +51,8 @@ describe("a arte da capa", () => {
 
   test("nenhuma forma entra na faixa do título", () => {
     for (let s = 0; s < 400; s++)
-      for (const shape of coverArt("x", s).shapes) expect(shape.box[1], `semente ${s}`).toBeGreaterThanOrEqual(TITLE_BAND);
+      for (const shape of coverArt("x", s).shapes)
+        expect(shape.box[1], `semente ${s}`).toBeGreaterThanOrEqual(TITLE_BAND);
   });
 
   test("nomes estranhos não quebram", () => {
@@ -79,7 +75,8 @@ describe("as paletas", () => {
   });
 
   test("tinta com contraste ≥ 4,5:1 sobre o fundo", () => {
-    for (const p of PALETTES) expect(contrast(p.ink, p.ground), `${p.ink} sobre ${p.ground}`).toBeGreaterThanOrEqual(4.5);
+    for (const p of PALETTES)
+      expect(contrast(p.ink, p.ground), `${p.ink} sobre ${p.ground}`).toBeGreaterThanOrEqual(4.5);
   });
 
   test("pelo menos 4 fundos claros e 4 escuros", () => {

@@ -61,7 +61,11 @@ test("arquivo que não é áudio mostra o erro e não cria faixa", async ({ page
 
 // A arte da capa (só o desenho, sem o nome por cima), para comparar entre telas.
 const art = (page: Page, name: string) =>
-  page.getByRole("img", { name: `Capa de ${name}` }).first().locator("svg").evaluate((el) => el.outerHTML);
+  page
+    .getByRole("img", { name: `Capa de ${name}` })
+    .first()
+    .locator("svg")
+    .evaluate((el) => el.outerHTML);
 
 async function createProject(page: Page, name: string) {
   await page.goto("/projetos");

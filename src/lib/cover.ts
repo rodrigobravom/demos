@@ -29,7 +29,16 @@ export const PALETTES: readonly Palette[] = [
   { ground: "#a23b2a", one: "#f0d9b5", two: "#2b2b2b", ink: "#f0d9b5" },
 ];
 
-export const COMPOSITIONS: readonly Composition[] = ["sol", "aneis", "metades", "faixas", "arcos", "diagonal", "pontos", "ondas"];
+export const COMPOSITIONS: readonly Composition[] = [
+  "sol",
+  "aneis",
+  "metades",
+  "faixas",
+  "arcos",
+  "diagonal",
+  "pontos",
+  "ondas",
+];
 
 // A faixa de cima (no viewBox 320×320) fica livre para o nome: nenhuma forma entra nela.
 export const TITLE_BAND = 64;
@@ -133,8 +142,18 @@ const DRAW: Record<Composition, Draw> = {
     const base = between(r, 270, 296);
     const x1 = between(r, 20, 200 - 2 * R + 60);
     return [
-      { el: "path", d: `M${n(x0)} ${n(top)}A${n(R)} ${n(R)} 0 0 0 ${n(x0 + 2 * R)} ${n(top)}Z`, fill: b, box: [n(x0), n(top), n(x0 + 2 * R), n(top + R)] },
-      { el: "path", d: `M${n(x1)} ${n(base)}A${n(R)} ${n(R)} 0 0 1 ${n(x1 + 2 * R)} ${n(base)}Z`, fill: a, box: [n(x1), n(base - R), n(x1 + 2 * R), n(base)] },
+      {
+        el: "path",
+        d: `M${n(x0)} ${n(top)}A${n(R)} ${n(R)} 0 0 0 ${n(x0 + 2 * R)} ${n(top)}Z`,
+        fill: b,
+        box: [n(x0), n(top), n(x0 + 2 * R), n(top + R)],
+      },
+      {
+        el: "path",
+        d: `M${n(x1)} ${n(base)}A${n(R)} ${n(R)} 0 0 1 ${n(x1 + 2 * R)} ${n(base)}Z`,
+        fill: a,
+        box: [n(x1), n(base - R), n(x1 + 2 * R), n(base)],
+      },
       rect(x1 - 14, base, 2 * R + 28, 8, b),
     ];
   },

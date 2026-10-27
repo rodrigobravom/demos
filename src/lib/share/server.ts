@@ -85,7 +85,9 @@ export async function getSharedItem(token: string): Promise<SharedItem | null> {
     const album = track.project_id
       ? (await admin.from("projects").select("name, cover_seed").eq("id", track.project_id).maybeSingle()).data
       : null;
-    const cover = album ? { name: album.name as string, seed: album.cover_seed as number | null } : { name: track.title, seed: null };
+    const cover = album
+      ? { name: album.name as string, seed: album.cover_seed as number | null }
+      : { name: track.title, seed: null };
     return { link, kind: "track", title: track.title, cover, tracks: ready ? [toSharedTrack(track)] : [] };
   }
 

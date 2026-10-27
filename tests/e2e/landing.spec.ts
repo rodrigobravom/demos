@@ -50,6 +50,18 @@ test("nome de 40 caracteres na capa termina com reticências", async ({ page }) 
   await expectNoHorizontalScroll(page);
 });
 
+test("na página inicial, Outra arte troca a capa e digitar volta para a arte do nome", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator('section[aria-labelledby="capas-titulo"]');
+  const big = section.getByRole("img", { name: "Capa de Primeiro EP" }).locator("svg");
+  const original = await big.evaluate((el) => el.outerHTML);
+  await section.getByRole("button", { name: "Outra arte" }).click();
+  await expect.poll(() => big.evaluate((el) => el.outerHTML)).not.toBe(original);
+  await page.getByLabel("Nome do álbum").fill("Primeiro EP ");
+  await page.getByLabel("Nome do álbum").fill("Primeiro EP");
+  await expect.poll(() => big.evaluate((el) => el.outerHTML)).toBe(original);
+});
+
 test("sem JavaScript, todas as seções aparecem", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/");
