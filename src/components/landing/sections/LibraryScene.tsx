@@ -1,6 +1,5 @@
 "use client";
 
-import { gsap } from "gsap";
 import { useRef } from "react";
 import { Recorder } from "../../brand/Recorder";
 import { LibraryFragment } from "../Fragments";
@@ -25,20 +24,25 @@ const SCENE: SceneOptions = {
     const scale = () => Math.max(stage.offsetWidth / (SCREEN.w * k()), stage.offsetHeight / (SCREEN.h * k())) * 1.08;
     tl.fromTo(
       recorder,
-      { x: 0, y: 0, scale: 1, transformOrigin: () => `${SCREEN.cx * k()}px ${SCREEN.cy * k()}px` },
+      // Começa inclinado como o da abertura e se endireita enquanto a câmera entra na tela.
+      { x: 0, y: 0, scale: 1, rotation: -7, transformOrigin: () => `${SCREEN.cx * k()}px ${SCREEN.cy * k()}px` },
       {
         x: () => stage.offsetWidth / 2 - (recorder.offsetLeft + SCREEN.cx * k()),
         y: () => stage.offsetHeight / 2 - (recorder.offsetTop + SCREEN.cy * k()),
         scale,
+        rotation: 0,
         ease: "power1.in",
         duration: 0.6,
       },
       0,
     );
+    // Quando a tela já quase cobre o palco, o que ela mostra se apaga (fica a tela preta) e a biblioteca acende
+    // por cima, sem nada da tela aparecendo através dela.
+    tl.to(q('[data-part="recorder"] [data-part="screen"] > g'), { opacity: 0, duration: 0.08 }, 0.36);
     tl.fromTo(
       q('[data-part="library"]'),
-      { clipPath: "inset(12% round 16px)", autoAlpha: 0 },
-      { clipPath: "inset(0% round 16px)", autoAlpha: 1, ease: "power2.out", duration: 0.25 },
+      { autoAlpha: 0, scale: 0.96 },
+      { autoAlpha: 1, scale: 1, ease: "power2.out", duration: 0.15 },
       0.45,
     );
     // O gravador some enquanto a biblioteca termina de abrir, para o texto gigante da tela não sobrar nas bordas.
@@ -59,7 +63,7 @@ export function LibraryScene() {
       <div className="scene-stage px-4 pt-28 md:px-8 md:pt-40">
         {/* Só aparece com a cena viva: o gravador que a câmera atravessa. */}
         <div data-part="zoom" aria-hidden className="pointer-events-none absolute inset-0 items-center justify-center">
-          <div data-move data-part="recorder" className="w-[min(64vw,52svh)] md:w-[min(34vw,62svh)]">
+          <div data-move data-part="recorder" className="w-[min(70vw,56svh)] md:w-[min(40vw,70svh)]">
             <Recorder screen={hero.screens[0]} />
           </div>
         </div>

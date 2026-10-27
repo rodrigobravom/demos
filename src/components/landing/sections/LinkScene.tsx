@@ -1,5 +1,6 @@
 "use client";
 
+import { gsap } from "gsap";
 import { useRef } from "react";
 import { Recorder } from "../../brand/Recorder";
 import { PhoneSharedFragment, ShareControls } from "../Fragments";
@@ -19,12 +20,9 @@ const STATES = [
 // A tecla ↗ no desenho de 600x900 do gravador: de onde a etiqueta do link sai.
 const SHARE_KEY = { x: 470 / 600, y: 790 / 900 };
 
-// Quando cada frase da cena está na tela: a do download entra quando o interruptor liga, a última quando o link desliga.
-const BEAT_TIMES: [number, number][] = [
-  [0, 0.52],
-  [0.57, 0.76],
-  [0.81, 1],
-];
+// Em que ponto da cena cada frase assume: a do download quando o interruptor liga, a última quando o link desliga.
+// A troca é um corte (sem intervalo vazio entre uma frase e a outra).
+const BEAT_CUTS = [0, 0.56, 0.8];
 
 // O link sai da tecla ↗ como uma etiqueta e atravessa até o celular; o celular entra e a faixa toca; o dono liga
 // "Permitir download" e o Baixar aparece; por fim desliga "Link ativo" e o celular mostra o link indisponível.
@@ -75,9 +73,15 @@ const SCENE: SceneOptions = {
     tl.fromTo(q('[data-part="live-phone"] [data-part="phone-off"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.86);
 
     q('[data-part="beat-text"]').forEach((el, i) => {
-      const [start, end] = BEAT_TIMES[i];
-      if (start > 0) tl.fromTo(el, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.04 }, start);
-      if (end < 1) tl.to(el, { autoAlpha: 0, y: -24, duration: 0.04 }, end);
+      const at = BEAT_CUTS[i];
+      if (i > 0) {
+        // O estado inicial vai direto no elemento (um set na posição 0 da timeline só vale depois que a
+        // rolagem se move); o matchMedia do palco desfaz isso na limpeza.
+        gsap.set(el, { autoAlpha: 0 });
+        tl.set(el, { autoAlpha: 1 }, at);
+        tl.fromTo(el, { y: 24 }, { y: 0, ease: "power2.out", duration: 0.04, immediateRender: false }, at);
+      }
+      if (i < BEAT_CUTS.length - 1) tl.set(el, { autoAlpha: 0 }, BEAT_CUTS[i + 1]);
     });
   },
 };

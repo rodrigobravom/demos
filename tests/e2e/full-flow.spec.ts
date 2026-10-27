@@ -5,6 +5,8 @@ import { loginViaMagicLink } from "../helpers/e2e-login";
 
 test("páginas de privacidade e termos acessíveis pelo rodapé", async ({ page }) => {
   await page.goto("/");
+  // As cenas da página inicial ganham a altura final quando o script liga o palco; o rodapé só para depois disso.
+  await expect(page.locator('[data-scene="scene-link"]')).toHaveClass(/is-(live|rest)/);
   await page.getByRole("link", { name: "Privacidade" }).click();
   await expect(page.getByRole("heading", { name: "Privacidade" })).toBeVisible();
   await expectNoHorizontalScroll(page);

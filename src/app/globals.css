@@ -221,6 +221,12 @@ body {
   opacity: 0.4;
   transform: scale(0.94);
 }
+/* Entrada que só desloca, sem esconder: o conteúdo fica legível mesmo antes de entrar (ou se o observador falhar). */
+.reveal-ready [data-reveal="lift"]:not([data-shown]) {
+  opacity: 1;
+  transform: translateY(32px);
+}
+
 /* Letras do MYDEMOS do rodapé: cada uma sobe de dentro da própria linha, que as corta (máscara). */
 [data-reveal="letters"] > span {
   display: inline-block;
@@ -446,14 +452,37 @@ html.js .scene.is-live > .scene-stage {
   justify-content: space-between;
   container-type: size;
 }
+/* No celular o aparelho de quem recebe é o protagonista: maior que o gravador, que fica embaixo à esquerda. */
 [data-scene="scene-link"].is-live [data-part="live-recorder"] {
-  width: min(45%, 100cqh * 0.667);
+  width: min(38%, 100cqh * 0.667);
 }
 [data-scene="scene-link"].is-live [data-part="live-side"] {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  width: min(300px, 45%, (100cqh - 6.5rem) * 0.52);
+  width: min(300px, 56%, (100cqh - 6.5rem) * 0.52);
+}
+@media (min-width: 48rem) {
+  [data-scene="scene-link"].is-live [data-part="live-recorder"] {
+    width: min(45%, 100cqh * 0.667);
+  }
+  [data-scene="scene-link"].is-live [data-part="live-side"] {
+    width: min(300px, 45%, (100cqh - 6.5rem) * 0.52);
+  }
+}
+/* No computador os interruptores vão para o lado do celular, que ganha a altura inteira (até 300px de largura). */
+@media (min-width: 64rem) {
+  [data-scene="scene-link"].is-live [data-part="live-side"] {
+    flex-direction: row;
+    align-items: flex-end;
+    width: auto;
+  }
+  [data-scene="scene-link"].is-live [data-part="live-side"] > [data-ui] {
+    width: 15rem;
+  }
+  [data-scene="scene-link"].is-live [data-part="live-phone"] {
+    width: min(300px, 100cqh * 0.529 + 0.6rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

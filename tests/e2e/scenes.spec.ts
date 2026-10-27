@@ -36,6 +36,35 @@ test.describe("computador", () => {
     await expect(heading).toBeVisible();
   });
 
+  // Parar exatamente numa virada (o inspetor rola de 900 em 900px e cai nelas) não pode mostrar a cena vazia.
+  test("nas viradas da cena 2 sempre há uma etapa à mostra, e só uma", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    for (const at of [0, 0.245, 0.25, 0.2502, 0.255, 0.5, 0.75]) {
+      await scrollScene(page, "scene-steps", at);
+      const shown = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('[data-scene="scene-steps"] [data-part="step-text"]')].filter(
+            (el) => getComputedStyle(el).visibility === "visible" && Number(getComputedStyle(el).opacity) > 0.05,
+          ).length,
+      );
+      expect(shown, `virada em ${at}`).toBe(1);
+    }
+  });
+
+  test("no começo da cena 3 só a primeira frase aparece", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-link"]')).toHaveClass(/is-live/);
+    await scrollScene(page, "scene-link", 0);
+    const shown = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('[data-scene="scene-link"] [data-part="beat-text"]')].filter(
+          (el) => getComputedStyle(el).visibility === "visible" && Number(getComputedStyle(el).opacity) > 0.05,
+        ).length,
+    );
+    expect(shown).toBe(1);
+  });
+
   test("teclado: Tab até Junte e Enter mostram a etapa", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);

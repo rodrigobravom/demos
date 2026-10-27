@@ -1,5 +1,6 @@
 "use client";
 
+import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { Recorder } from "../../brand/Recorder";
 import { buttonStyles } from "../../ui/buttonStyles";
@@ -18,10 +19,18 @@ const SCENE: SceneOptions = {
   phone: "rest",
   build: (tl, { q }) => {
     const texts = q('[data-part="step-text"]');
-    // Na virada, a etapa que sai some antes de a próxima entrar: as duas nunca ficam uma por cima da outra.
+    // Na virada é um corte: a etapa que sai some no mesmo instante em que a próxima aparece (que então sobe 24px).
+    // Nunca há um ponto da rolagem sem texto, nem dois textos um por cima do outro.
     texts.forEach((el, i) => {
-      if (i > 0) tl.fromTo(el, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: 0.04 }, i / BEATS + 0.005);
-      if (i < texts.length - 1) tl.to(el, { autoAlpha: 0, y: -32, duration: 0.04 }, (i + 1) / BEATS - 0.045);
+      const at = i / BEATS;
+      if (i > 0) {
+        // O estado inicial vai direto no elemento (um set na posição 0 da timeline só vale depois que a
+        // rolagem se move); o matchMedia do palco desfaz isso na limpeza.
+        gsap.set(el, { autoAlpha: 0 });
+        tl.set(el, { autoAlpha: 1 }, at);
+        tl.fromTo(el, { y: 24 }, { y: 0, ease: "power2.out", duration: 0.04, immediateRender: false }, at);
+      }
+      if (i < texts.length - 1) tl.set(el, { autoAlpha: 0 }, (i + 1) / BEATS);
     });
     tl.to(q('[data-part="live-recorder"] [data-part="reel"]'), { rotation: 720, transformOrigin: "50% 50%", duration: 1 }, 0);
   },
@@ -102,7 +111,7 @@ export function StepsScene() {
               >
                 <div
                   data-part="recorder"
-                  className="w-[58vw] max-w-[300px] lg:col-span-5 lg:w-auto lg:max-w-[420px] lg:justify-self-center"
+                  className={`w-[58vw] max-w-[300px] lg:col-span-5 lg:w-auto lg:max-w-[420px] lg:justify-self-center ${i % 2 ? "justify-self-end" : ""}`}
                 >
                   <Recorder screen={s.screen} lit={s.lit} label={`Gravador na etapa ${s.name}`} />
                 </div>

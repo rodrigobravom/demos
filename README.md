@@ -19,6 +19,7 @@ controlado por você.
 | Supabase | Login (Google e link por email) e banco de dados, com cada usuário vendo só os próprios dados |
 | Cloudflare R2 | Arquivos de áudio (original + MP3 leve). Não cobra transferência, então tocar não gera custo extra |
 | ffmpeg | Gera o MP3 de 128 kbps para tocar e recusa arquivos que não são áudio |
+| GSAP + ScrollTrigger | As três cenas de rolagem da página inicial (só nela; as telas do app não carregam) |
 
 Cada conta tem 2 GB (original + versão leve). Arquivos de até 200 MB. Formatos: mp3, wav, m4a, aac, flac, aiff, ogg, opus.
 
@@ -120,12 +121,21 @@ npm run test:e2e    # navegador, em tela de celular (precisa do dev-services.sh 
 
 Se o Playwright não achar o navegador, aponte um Chromium instalado com `PW_CHROMIUM_PATH=/caminho/do/chromium`.
 
+## Página inicial: as cenas
+
+A página inicial conta o produto com o gravador MyDemos desenhado (`src/components/brand/Recorder.tsx`) em três
+cenas de rolagem: a tela do gravador vira a biblioteca, o gravador explica as quatro etapas e o link sai da tecla ↗
+até o celular de quem recebe. Cada cena é uma seção `.scene` com um palco (`.scene-stage`) que gruda na tela
+enquanto uma timeline do GSAP é arrastada pela rolagem (`src/components/landing/scenes/`, portado do palco da
+taste skill). A rolagem é a do navegador. Sem JavaScript, com "reduzir movimento" ligado ou no celular (na cena das
+etapas), cada cena mostra a composição final, parada. Os textos ficam em `src/components/landing/copy.ts`.
+
 ## Estrutura
 
 ```
 src/app/            telas e rotas da API
 src/lib/            regras, banco, armazenamento, conversão de áudio
-src/components/     player, listas, upload, compartilhar
+src/components/     player, listas, upload, compartilhar, gravador e página inicial (landing/)
 supabase/migrations banco de dados e regras de acesso (RLS)
 public/sw.js        recebe áudios do "Compartilhar" do Android
 docs/superpowers/   design e plano de implementação

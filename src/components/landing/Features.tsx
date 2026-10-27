@@ -166,7 +166,7 @@ export function Features() {
     <section aria-labelledby="recursos-titulo" className="px-4 py-28 md:px-8 md:py-40">
       <div className="grid gap-10 xl:grid-cols-12 xl:gap-x-[10px]">
         <div className="xl:col-span-4">
-          <h2 id="recursos-titulo" data-reveal className="font-display text-head tracking-[-0.03em] uppercase">
+          <h2 id="recursos-titulo" data-reveal="lift" className="font-display text-head tracking-[-0.03em] uppercase">
             <span className="block">{features.title[0]}</span>
             <span className="block">{features.title[1]}</span>
           </h2>
@@ -181,7 +181,7 @@ export function Features() {
             return (
               <li
                 key={f.id}
-                data-reveal
+                data-reveal="lift"
                 style={{ "--delay": `${i * 90}ms` } as React.CSSProperties}
                 className={`row-span-2 grid grid-rows-subgrid ${wide ? "col-span-2" : ""}`}
               >

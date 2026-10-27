@@ -37,11 +37,19 @@ export function Covers() {
             onChange={(e) => setName(e.target.value)}
             className="min-h-12 w-full max-w-[26rem] rounded-[var(--radius-control)] border-2 border-text/35 bg-transparent px-4 text-base text-text outline-none focus:border-text"
           />
-          <ul aria-label="Outros projetos" className="mt-12 grid w-full max-w-[26rem] grid-cols-3 gap-3">
+          {/* A grade da tela Projetos do app, com outros três projetos: um fragmento de interface. */}
+          <ul data-ui aria-label="Outros projetos" className="mt-12 grid w-full max-w-[36rem] grid-cols-3 gap-x-[14px]">
             {covers.others.map((other, i) => (
-              <li key={other} data-reveal="grow" style={{ "--delay": `${150 + i * 140}ms` } as React.CSSProperties}>
-                <AlbumCover name={other} showName={false} />
-                <p className="mt-2 truncate text-small text-muted">{other}</p>
+              <li
+                key={other.name}
+                data-reveal="grow"
+                style={{ "--delay": `${150 + i * 140}ms` } as React.CSSProperties}
+              >
+                <AlbumCover name={other.name} showName={false} />
+                <span className="mt-2 flex flex-col">
+                  <span className="truncate text-sm font-medium">{other.name}</span>
+                  <span className="num text-xs text-faint">{other.tracks}</span>
+                </span>
               </li>
             ))}
           </ul>
