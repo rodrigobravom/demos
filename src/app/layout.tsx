@@ -23,7 +23,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${unbounded.variable} ${onest.variable} h-full antialiased`}>
+    // O script do <head> marca html.js antes da primeira pintura: só com ele as cenas da página inicial ficam
+    // altas e grudadas (sem script, cada cena é uma seção comum). suppressHydrationWarning aceita essa classe.
+    <html lang="pt-BR" className={`${unbounded.variable} ${onest.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className="flex min-h-full flex-col bg-ground text-text">
         {children}
         <RegisterSW />

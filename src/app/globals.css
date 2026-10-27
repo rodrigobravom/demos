@@ -284,7 +284,37 @@ body {
   }
 }
 
+/* Palco das cenas de rolagem (stage.css da taste skill). Sem .is-live (sem script, movimento reduzido, celular em
+   "rest"), a cena é uma seção comum com a composição final. Com ela, a seção fica (hold + 1) telas alta e o palco
+   gruda na tela durante o hold. */
+.scene {
+  position: relative;
+}
+.scene > .scene-stage {
+  position: relative;
+}
+html.js .scene.is-live {
+  height: calc((var(--hold, 2) + 1) * 100svh);
+}
+html.js .scene.is-live > .scene-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip; /* clip, não hidden: hidden faria do palco um contêiner de rolagem */
+  contain: layout paint;
+}
+.scene.is-live [data-move] {
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html.js .scene.is-live {
+    height: auto;
+  }
+  html.js .scene.is-live > .scene-stage {
+    position: relative;
+    height: auto;
+  }
   *,
   *::before,
   *::after {
