@@ -1,0 +1,37 @@
+import { expect, test } from "vitest";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { count, fill } from "@/lib/i18n/fill";
+import { LOCALES } from "@/lib/i18n/locale";
+
+// A forma do dicionário: as mesmas chaves, listas do mesmo tamanho e o mesmo tipo em cada folha.
+function shape(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(shape);
+  if (value && typeof value === "object")
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]));
+  return typeof value;
+}
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+  return [];
+}
+
+test("as duas línguas têm as mesmas chaves, na mesma forma", () =>
+  expect(shape(getDictionary("en"))).toEqual(shape(getDictionary("pt"))));
+
+test("nenhum texto vazio", () => {
+  for (const locale of LOCALES) for (const s of strings(getDictionary(locale))) expect(s.trim(), locale).not.toBe("");
+});
+
+test("os dicionários são só dados (passam do servidor para o navegador)", () => {
+  for (const locale of LOCALES)
+    expect(JSON.parse(JSON.stringify(getDictionary(locale)))).toEqual(getDictionary(locale));
+});
+
+test("fill preenche as variáveis", () =>
+  expect(fill("Seu espaço acabou ({limit}).", { limit: "2 GB" })).toBe("Seu espaço acabou (2 GB)."));
+
+test("count escolhe a forma pelo número", () => {
+  const tracks = { one: "1 faixa", other: "{n} faixas" };
+  expect([count(tracks, 1), count(tracks, 0), count(tracks, 4)]).toEqual(["1 faixa", "0 faixas", "4 faixas"]);
+});

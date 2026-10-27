@@ -70,7 +70,7 @@ function SharedFilesUpload() {
           <li key={i} className="flex flex-col gap-1 border-b border-rule px-4 py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-3">
               <span className="truncate">{file.name}</span>
-              <span className="num shrink-0 text-sm text-muted">{formatBytes(file.size)}</span>
+              <span className="num shrink-0 text-sm text-muted">{formatBytes(file.size, "pt")}</span>
             </div>
             {errors.get(file) && <p className="text-sm text-negative">{errors.get(file)}</p>}
           </li>

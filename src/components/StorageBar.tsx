@@ -32,7 +32,7 @@ export function StorageBar() {
         <div className={`h-full ${ratio >= 0.9 ? "bg-negative" : "bg-accent"}`} style={{ width: `${ratio * 100}%` }} />
       </div>
       <p className="num text-xs text-muted">
-        {formatBytes(me.storageUsedBytes)} de {formatBytes(me.storageLimitBytes)}
+        {formatBytes(me.storageUsedBytes, "pt")} de {formatBytes(me.storageLimitBytes, "pt")}
       </p>
     </div>
   );

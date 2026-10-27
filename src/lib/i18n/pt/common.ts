@@ -1,0 +1,10 @@
+// Textos que valem para o site inteiro: metadados, avisos que nascem no navegador e o seletor de língua.
+export const common = {
+  meta: {
+    title: "MyDemos",
+    description: "Guarde suas demos, organize em álbuns, ouça no celular e mande um link para quem precisa ouvir.",
+  },
+  errors: { offline: "Sem conexão", generic: "Algo deu errado. Tente de novo." },
+  // O nome de cada língua fica nela mesma, nos dois dicionários.
+  language: { label: "Idioma", pt: "PT", en: "EN", ptFull: "Português", enFull: "English" },
+};

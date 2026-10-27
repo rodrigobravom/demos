@@ -11,6 +11,8 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: "http://localhost:3000",
+    // O ambiente de teste fala português (Accept-Language pt-BR); os testes em inglês mandam o país do IP.
+    locale: "pt-BR",
   },
   projects: [
     {

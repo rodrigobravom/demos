@@ -1,0 +1,11 @@
+import type { Dictionary } from "../dictionary";
+
+export const common: Dictionary["common"] = {
+  meta: {
+    title: "MyDemos",
+    description:
+      "Keep your demos, organize them into albums, listen on your phone and send a link to whoever needs to hear them.",
+  },
+  errors: { offline: "No connection", generic: "Something went wrong. Try again." },
+  language: { label: "Language", pt: "PT", en: "EN", ptFull: "Português", enFull: "English" },
+};

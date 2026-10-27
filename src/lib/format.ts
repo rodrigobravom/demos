@@ -1,7 +1,10 @@
-const UNITS = ["B", "KB", "MB", "GB", "TB"];
-const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+import { htmlLang, type Locale } from "./i18n/locale";
 
-export function formatBytes(n: number): string {
+const UNITS = ["B", "KB", "MB", "GB", "TB"];
+
+// O separador decimal segue a língua: 1,5 GB em português, 1.5 GB em inglês.
+export function formatBytes(n: number, locale: Locale): string {
+  const number = new Intl.NumberFormat(htmlLang(locale), { maximumFractionDigits: 1 });
   let value = n;
   let unit = 0;
   while (value >= 1024 && unit < UNITS.length - 1) {

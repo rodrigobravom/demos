@@ -5,7 +5,7 @@ export const MESSAGES = {
   too_large: "Arquivo acima de 200 MB.",
   empty: "Arquivo vazio.",
   quotaExceeded: (limitBytes: number) =>
-    `Seu espaço acabou (${formatBytes(limitBytes)}). Apague algumas demos para liberar espaço.`,
+    `Seu espaço acabou (${formatBytes(limitBytes, "pt")}). Apague algumas demos para liberar espaço.`,
   uploadInterrupted: "Envio interrompido",
   processingFailed: "Falhou",
   invalidAudio: "Este arquivo não é um áudio válido",
