@@ -1,16 +1,70 @@
+"use client";
+
+import { gsap } from "gsap";
+import { useRef } from "react";
+import { Recorder } from "../../brand/Recorder";
 import { LibraryFragment } from "../Fragments";
 import { LANDING } from "../copy";
+import type { SceneOptions } from "../scenes/stage";
+import { useScene } from "../scenes/useScene";
 
-const { library } = LANDING;
+const { library, hero } = LANDING;
 
-// Cena 1, "a tela vira o app". Composição final: o título e a biblioteca real ocupando a tela.
-// O movimento (a câmera entrando na tela do gravador) chega com o palco das cenas.
+// A tela do gravador no desenho de 600x900: x 56–544, y 64–314. O centro dela é a origem da ampliação.
+const SCREEN = { cx: 300, cy: 189, w: 488, h: 250 };
+
+// A câmera entra na tela do gravador: ele cresce até a tela cobrir o palco (as medidas vêm do layout, sem
+// transformações, então refazem certo ao mudar o tamanho da janela); a biblioteca real abre por cima da tela
+// preta e o título sobe quando ela para.
+const SCENE: SceneOptions = {
+  hold: 2,
+  phone: { hold: 1 },
+  build: (tl, { stage, q }) => {
+    const [recorder] = q('[data-part="recorder"]');
+    const k = () => recorder.offsetWidth / 600;
+    const scale = () => Math.max(stage.offsetWidth / (SCREEN.w * k()), stage.offsetHeight / (SCREEN.h * k())) * 1.08;
+    tl.fromTo(
+      recorder,
+      { x: 0, y: 0, scale: 1, transformOrigin: () => `${SCREEN.cx * k()}px ${SCREEN.cy * k()}px` },
+      {
+        x: () => stage.offsetWidth / 2 - (recorder.offsetLeft + SCREEN.cx * k()),
+        y: () => stage.offsetHeight / 2 - (recorder.offsetTop + SCREEN.cy * k()),
+        scale,
+        ease: "power1.in",
+        duration: 0.6,
+      },
+      0,
+    );
+    tl.fromTo(
+      q('[data-part="library"]'),
+      { clipPath: "inset(12% round 16px)", autoAlpha: 0 },
+      { clipPath: "inset(0% round 16px)", autoAlpha: 1, ease: "power2.out", duration: 0.25 },
+      0.45,
+    );
+    // O gravador some enquanto a biblioteca termina de abrir, para o texto gigante da tela não sobrar nas bordas.
+    tl.to(recorder, { autoAlpha: 0, duration: 0.1 }, 0.55);
+    // Um tween por peça (com stagger, o estado inicial só valia para a primeira).
+    q('[data-part="title"], [data-part="sentence"]').forEach((el, i) =>
+      tl.fromTo(el, { y: 48, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: "power2.out", duration: 0.15 }, 0.7 + i * 0.03),
+    );
+  },
+};
+
+// Cena 1, "a tela vira o app". Composição final (sem script, movimento reduzido): o título e a biblioteca real.
 export function LibraryScene() {
+  const ref = useRef<HTMLElement>(null);
+  useScene(ref, SCENE);
   return (
-    <section className="scene" data-scene="scene-library" aria-labelledby="biblioteca-titulo">
+    <section ref={ref} className="scene" data-scene="scene-library" aria-labelledby="biblioteca-titulo">
       <div className="scene-stage px-4 pt-28 md:px-8 md:pt-40">
+        {/* Só aparece com a cena viva: o gravador que a câmera atravessa. */}
+        <div data-part="zoom" aria-hidden className="pointer-events-none absolute inset-0 items-center justify-center">
+          <div data-move data-part="recorder" className="w-[min(64vw,52svh)] md:w-[min(34vw,62svh)]">
+            <Recorder screen={hero.screens[0]} />
+          </div>
+        </div>
         {/* A frase fica ao lado do título quando cabe e desce para baixo dele quando não cabe. */}
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div data-part="heading" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <h2
             id="biblioteca-titulo"
             data-move

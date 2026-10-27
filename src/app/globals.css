@@ -307,6 +307,35 @@ html.js .scene.is-live > .scene-stage {
   will-change: transform, opacity;
 }
 
+/* Cena 1 viva: o palco vira uma coluna da altura da tela (título em cima, a biblioteca ocupando o resto) e o
+   gravador que a câmera atravessa fica por baixo dos dois. Parada, o gravador some. */
+[data-scene="scene-library"] [data-part="zoom"] {
+  display: none;
+}
+[data-scene="scene-library"].is-live [data-part="zoom"] {
+  display: flex;
+}
+[data-scene="scene-library"].is-live > .scene-stage {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6rem;
+  padding-bottom: 2rem;
+}
+[data-scene="scene-library"].is-live [data-part="heading"] {
+  position: relative;
+  z-index: 1;
+}
+[data-scene="scene-library"].is-live [data-part="library"] {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  margin-top: 2.5rem;
+}
+[data-scene="scene-library"].is-live [data-part="library"] > [data-ui] {
+  height: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js .scene.is-live {
     height: auto;
