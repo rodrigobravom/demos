@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AlbumCover } from "@/components/AlbumCover";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { Wordmark } from "@/components/Mark";
 import { MiniPlayer } from "@/components/player/MiniPlayer";
 import { PlayerProvider, usePlayer, type PlayableTrack } from "@/components/player/PlayerProvider";
@@ -39,9 +40,12 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-44 md:px-8 md:pt-8">
-      <Link href="/" aria-label="MyDemos, página inicial" className="inline-flex min-h-11 items-center">
-        <Wordmark size={22} />
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/" aria-label="MyDemos, página inicial" className="inline-flex min-h-11 items-center">
+          <Wordmark size={22} />
+        </Link>
+        <LanguageSwitch />
+      </div>
 
       <header className="mt-8 grid gap-8 md:mt-14 md:grid-cols-[minmax(0,420px)_1fr] md:items-end md:gap-12">
         <AlbumCover name={cover.name} seed={cover.seed} className="w-full max-w-[420px]" />

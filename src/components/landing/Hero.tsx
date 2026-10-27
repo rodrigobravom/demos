@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Wordmark } from "../Mark";
+import { LanguageSwitch } from "../i18n/LanguageSwitch";
+import { Mark, Wordmark } from "../Mark";
 import { buttonStyles } from "../ui/buttonStyles";
 import { LANDING } from "./copy";
 import { HeroRecorder } from "./HeroRecorder";
@@ -40,7 +41,12 @@ export function Hero() {
     <section aria-labelledby="titulo" className="relative flex min-h-[100svh] flex-col overflow-hidden px-4 md:px-8">
       <header className="relative z-20 flex h-16 items-center justify-between gap-3 md:h-24">
         <Link href="/" aria-label="MyDemos, página inicial" className="flex min-h-11 items-center">
-          <span className="md:hidden">
+          {/* Abaixo de 480px só o símbolo: o nome escrito não cabe junto do seletor de língua, de Entrar e do botão
+              (e o MYDEMOS gigante da abertura já está logo abaixo). */}
+          <span className="min-[480px]:hidden">
+            <Mark size={32} />
+          </span>
+          <span className="hidden min-[480px]:inline md:hidden">
             <Wordmark size={22} />
           </span>
           <span className="hidden md:inline">
@@ -54,6 +60,7 @@ export function Hero() {
           >
             Como funciona
           </a>
+          <LanguageSwitch />
           <Link
             href="/entrar"
             className="hidden min-h-11 items-center px-2 text-base text-nav hover:text-text min-[360px]:flex"

@@ -7,5 +7,12 @@ export const common: Dictionary["common"] = {
       "Keep your demos, organize them into albums, listen on your phone and send a link to whoever needs to hear them.",
   },
   errors: { offline: "No connection", generic: "Something went wrong. Try again." },
-  language: { label: "Language", pt: "PT", en: "EN", ptFull: "Português", enFull: "English" },
+  language: {
+    label: "Language",
+    description: "The site's language on this device.",
+    pt: "PT",
+    en: "EN",
+    ptFull: "Português",
+    enFull: "English",
+  },
 };

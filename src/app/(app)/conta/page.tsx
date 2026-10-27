@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { useT } from "@/components/i18n/LocaleProvider";
 import { StorageBar } from "@/components/StorageBar";
 import { Modal } from "@/components/ui/Modal";
 import { buttonStyles } from "@/components/ui/buttonStyles";
@@ -28,6 +30,7 @@ function Section({ title, description, children }: { title: string; description:
 export default function ContaPage() {
   const toast = useToast();
   const router = useRouter();
+  const { language } = useT().common;
   const [me, setMe] = useState<MeDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("");
@@ -67,6 +70,10 @@ export default function ContaPage() {
 
       <Section title="Espaço" description="Original e versão leve de cada demo entram na conta.">
         <StorageBar />
+      </Section>
+
+      <Section title={language.label} description={language.description}>
+        <LanguageSwitch />
       </Section>
 
       <Section title="Sessão" description="Sair deste aparelho. Suas demos continuam guardadas.">

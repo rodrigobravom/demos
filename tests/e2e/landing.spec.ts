@@ -11,6 +11,17 @@ test("primeira tela: título, botão e fundo grafite", async ({ page }) => {
   await expectNoHorizontalScroll(page);
 });
 
+// A abertura corta o que passa da borda: sem este teste, um topo largo demais esconde o botão sem rolagem nenhuma.
+for (const width of [320, 360, 375, 390])
+  test(`no celular (${width}px), o topo cabe inteiro: logo, seletor de língua e Começar grátis`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    const cta = (await page.getByRole("link", { name: "Começar grátis" }).first().boundingBox())!;
+    expect(cta.x + cta.width).toBeLessThanOrEqual(width - 8);
+    await expect(page.getByRole("button", { name: /English/ })).toBeInViewport({ ratio: 1 });
+    if (width >= 360) await expect(page.getByRole("link", { name: "Entrar", exact: true })).toBeInViewport({ ratio: 1 });
+  });
+
 test("título em Unbounded 800 e botões cor de massa", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-weight", "800");

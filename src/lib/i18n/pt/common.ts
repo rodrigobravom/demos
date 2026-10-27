@@ -6,5 +6,12 @@ export const common = {
   },
   errors: { offline: "Sem conexão", generic: "Algo deu errado. Tente de novo." },
   // O nome de cada língua fica nela mesma, nos dois dicionários.
-  language: { label: "Idioma", pt: "PT", en: "EN", ptFull: "Português", enFull: "English" },
+  language: {
+    label: "Idioma",
+    description: "A língua do site neste aparelho.",
+    pt: "PT",
+    en: "EN",
+    ptFull: "Português",
+    enFull: "English",
+  },
 };
