@@ -92,7 +92,7 @@ export default function EnviarPage() {
   return (
     <ToastProvider>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-10">
-        <h1 className="text-xl font-semibold">Recebido</h1>
+        <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">Recebido</h1>
         <SharedFilesUpload />
       </main>
     </ToastProvider>

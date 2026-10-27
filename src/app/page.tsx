@@ -110,7 +110,7 @@ export default function Home() {
           <p className="py-2.5 text-muted">Feito para quem grava demo no quarto, no estúdio ou no celular.</p>
         </div>
         <div>
-          <p aria-hidden data-reveal className="text-[26vw] leading-[0.8] font-medium tracking-[-0.06em] md:text-[19vw]">
+          <p aria-hidden data-reveal className="text-[18vw] leading-[0.8] font-medium tracking-[-0.06em] md:text-[15vw]">
             MyDemos
           </p>
           <p className="mt-6 text-sm text-faint">© 2026 MyDemos</p>

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActive, NAV_ITEMS } from "./navItems";
 
-// Celular: três destinos na barra de baixo; o ativo fica branco, os outros cinza.
+// Celular: três destinos na barra de baixo; o ativo fica na cor do texto, os outros mais apagados.
 export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-ground pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t-2 border-border bg-ground pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {NAV_ITEMS.map((item) => {
         const active = isActive(pathname, item.href);
@@ -19,7 +19,7 @@ export function BottomNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs ${
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium ${
               active ? "text-text" : "text-nav"
             }`}
           >

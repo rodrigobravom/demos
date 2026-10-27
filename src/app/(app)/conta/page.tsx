@@ -61,7 +61,7 @@ export default function ContaPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col px-4 pt-6 md:px-[29px] md:pt-9">
-      <h1 className="text-xl font-semibold">Conta</h1>
+      <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">Conta</h1>
       <p className="mt-1 truncate text-sm text-muted">{me?.email ?? " "}</p>
 
       <Section title="Espaço" description="Original e versão leve de cada demo entram na conta.">

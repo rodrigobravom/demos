@@ -36,7 +36,7 @@ export default function ProjetosPage() {
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-[14px] px-4 pt-6 md:px-[29px] md:pt-9">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Projetos</h1>
+          <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">Projetos</h1>
           {projects && (
             <p className="num mt-1 text-sm text-muted">
               {projects.length === 1 ? "1 álbum" : `${projects.length} álbuns`}

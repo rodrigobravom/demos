@@ -89,7 +89,7 @@ export default function ProjetoPage() {
         {project && <AlbumCover name={project.name} className="w-36 sm:w-44" />}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold">{project?.name ?? ""}</h1>
+            <h1 className="truncate font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">{project?.name ?? ""}</h1>
             {tracks && <p className="num mt-1 text-sm text-muted">{summary(tracks)}</p>}
           </div>
           <div className="flex flex-wrap gap-2">

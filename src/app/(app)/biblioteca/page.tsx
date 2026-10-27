@@ -25,7 +25,7 @@ export default function BibliotecaPage() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-[14px] px-4 pt-6 md:px-[29px] md:pt-9">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold">Biblioteca</h1>
+          <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">Biblioteca</h1>
           {tracks && (
             <p className="num mt-1 text-sm text-muted">
               {q ? `${tracks.length} com “${q}”` : tracks.length === 1 ? "1 demo" : `${tracks.length} demos`}

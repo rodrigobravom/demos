@@ -24,14 +24,14 @@ export function StorageBar() {
   return (
     <div className="flex flex-col gap-2">
       <div
-        className="h-1 overflow-hidden rounded-full bg-raised"
+        className="h-1.5 overflow-hidden rounded-full bg-raised"
         role="progressbar"
         aria-label="Espaço usado"
         aria-valuenow={Math.round(ratio * 100)}
       >
         <div className={`h-full ${ratio >= 0.9 ? "bg-negative" : "bg-accent"}`} style={{ width: `${ratio * 100}%` }} />
       </div>
-      <p className="num text-xs text-faint">
+      <p className="num text-xs text-muted">
         {formatBytes(me.storageUsedBytes)} de {formatBytes(me.storageLimitBytes)}
       </p>
     </div>

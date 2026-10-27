@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Wordmark } from "../Mark";
 import { isActive, NAV_ITEMS } from "./navItems";
 
-// Computador: barra lateral no mesmo chão preto, separada por uma linha. O item ativo só clareia.
+// Computador: barra lateral no mesmo chão grafite, separada por uma linha. O item ativo ganha um painel.
 export function Sidebar() {
   const pathname = usePathname();
   return (
@@ -13,8 +13,8 @@ export function Sidebar() {
       aria-label="Navegação lateral"
       className="sticky top-0 hidden h-dvh w-[210px] shrink-0 flex-col border-r border-border px-3 py-5 md:flex"
     >
-      <Link href="/biblioteca" className="mb-6 px-3">
-        <Wordmark size={24} />
+      <Link href="/biblioteca" aria-label="MyDemos, ir para a biblioteca" className="mb-7 px-3">
+        <Wordmark size={26} />
       </Link>
       {NAV_ITEMS.map((item) => {
         const active = isActive(pathname, item.href);
@@ -23,8 +23,8 @@ export function Sidebar() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`flex h-[34px] items-center gap-2.5 rounded-lg px-3 text-sm ${
-              active ? "text-text" : "text-nav hover:text-text"
+            className={`flex h-10 items-center gap-2.5 rounded-[var(--radius-control)] px-3 text-sm font-medium ${
+              active ? "bg-surface text-text" : "text-nav hover:text-text"
             }`}
           >
             {item.icon}

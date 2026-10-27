@@ -34,6 +34,9 @@ test("enviar, renomear, mover para projeto e excluir", async ({ page }) => {
   await page.getByLabel("Projeto").selectOption({ label: "Álbum 1" });
   await page.getByRole("button", { name: "Mover", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Música nova 🎤" }).getByRole("img", { name: "Capa de Álbum 1" }),
+  ).toBeVisible();
 
   await page.goto("/projetos");
   await page.getByRole("link", { name: /Álbum 1/ }).click();

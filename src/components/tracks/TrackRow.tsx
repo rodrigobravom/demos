@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { formatDuration } from "@/lib/format";
 import { MESSAGES } from "@/lib/messages";
 import type { TrackDTO } from "@/lib/types";
+import { AlbumCover } from "../AlbumCover";
 import { AUDIO_ACCEPT } from "../upload/UploadButton";
 
 type TrackRowProps = {
@@ -76,6 +77,13 @@ export function TrackRow(props: TrackRowProps) {
   return (
     <li className="flex min-h-[72px] items-center gap-2 border-b border-rule px-4 py-2 last:border-b-0 sm:gap-3">
       {number !== undefined && <span className="num w-5 shrink-0 text-right text-sm text-faint">{number}</span>}
+      {/* Na biblioteca, a capa pequena do projeto diz de que álbum é a faixa; sem projeto, um quadrado neutro. */}
+      {number === undefined &&
+        (projectName ? (
+          <AlbumCover name={projectName} showName={false} className="w-10 shrink-0" />
+        ) : (
+          <span aria-hidden className="size-10 shrink-0 rounded-[var(--radius-art)] bg-raised" />
+        ))}
       <button
         type="button"
         onClick={onPlay}

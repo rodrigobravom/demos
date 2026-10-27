@@ -23,23 +23,24 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-t-[var(--radius-card)] bg-surface p-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] md:rounded-[var(--radius-card)] md:pb-[22px]"
       >
-        <h2 className="mb-4 truncate text-base font-semibold">{title}</h2>
+        <h2 className="mb-4 truncate font-display text-base tracking-[-0.02em] uppercase">{title}</h2>
         {children}
       </div>
     </div>
   );
 }
 
-const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium md:min-h-9";
+// Um só formato de botão: retângulo de cantos 12px que afunda ao apertar, como tecla de aparelho.
+const key = "btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-5 text-sm font-medium md:min-h-10";
 
 export const buttonStyles = {
-  // O único botão de destaque por tela: branco com texto preto.
-  primary: `${pill} bg-text text-ground hover:bg-muted disabled:opacity-50`,
-  secondary: `${pill} bg-raised text-text hover:bg-raised-hover disabled:opacity-50`,
-  danger: `${pill} bg-raised text-negative hover:bg-raised-hover disabled:opacity-50`,
+  // O único botão de destaque por tela: cor de massa com texto grafite.
+  primary: `${key} bg-putty text-ground hover:bg-putty-light disabled:opacity-50`,
+  secondary: `${key} bg-raised text-text hover:bg-raised-hover disabled:opacity-50`,
+  danger: `${key} bg-raised text-negative hover:bg-raised-hover disabled:opacity-50`,
   text: "inline-flex min-h-11 items-center px-2 text-sm font-medium text-text hover:underline underline-offset-4 md:min-h-9",
-  menuItem: "flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm hover:bg-raised",
+  menuItem: "flex min-h-11 w-full items-center rounded-[var(--radius-control)] px-3 text-left text-sm hover:bg-raised",
   input:
-    "min-h-11 w-full rounded-full border border-control bg-ground px-4 text-sm text-text outline-none placeholder:text-faint focus:border-text md:min-h-10",
+    "min-h-11 w-full rounded-[var(--radius-control)] border-2 border-control bg-ground px-4 text-sm text-text outline-none placeholder:text-faint focus:border-text md:min-h-10",
   label: "flex flex-col gap-2 text-sm font-medium text-text",
 };
