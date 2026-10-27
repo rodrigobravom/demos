@@ -33,8 +33,8 @@ A língua de cada pedido de página sai desta ordem, e a primeira que responder 
    `SameSite=Lax`).
 2. **País do IP:** cabeçalho `x-vercel-ip-country`, que a Vercel manda em todo pedido. `BR`, `PT`, `AO`, `MZ`, `CV`,
    `GW`, `ST` e `TL` dão português; qualquer outro país dá inglês.
-3. **Língua do navegador:** `Accept-Language`. A primeira língua da lista que comece com `pt` dá português; com
-   `en` ou qualquer outra, inglês.
+3. **Língua do navegador:** `Accept-Language`. A primeira língua da lista decide: se começar com `pt`, português;
+   qualquer outra, inglês.
 4. **Nada disso:** português (o padrão, e o que roda em desenvolvimento local).
 
 - A língua vinda do IP **não** é gravada: quem viaja vê a língua do lugar até escolher uma no seletor.
