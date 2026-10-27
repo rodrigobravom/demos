@@ -8,6 +8,7 @@ import { PlayerProvider, usePlayer, type PlayableTrack } from "@/components/play
 import { api } from "@/lib/client/api";
 import { formatDuration } from "@/lib/format";
 import { MESSAGES } from "@/lib/messages";
+import { buttonStyles } from "@/components/ui/Modal";
 
 type SharedTrack = { id: string; title: string; durationSeconds: number | null };
 type SharedViewProps = {
@@ -44,13 +45,13 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
       <header className="mt-8 grid gap-8 md:mt-14 md:grid-cols-[minmax(0,420px)_1fr] md:items-end md:gap-12">
         <AlbumCover name={title} className="w-full max-w-[420px]" />
         <div className="flex flex-col items-start gap-5">
-          <h1 className="text-[clamp(36px,6vw,72px)] leading-[0.95] font-medium tracking-[-0.035em] break-words">{title}</h1>
-          <p className="num text-base text-muted">{summary(kind, tracks)}</p>
+          <h1 className="font-display text-[clamp(30px,5vw,64px)] leading-[1.02] tracking-[-0.035em] break-words uppercase">{title}</h1>
+          <p className="num max-w-[44ch] text-lg leading-relaxed text-muted">{summary(kind, tracks)}</p>
           {kind === "project" && tracks.length > 1 && (
             <button
               type="button"
               onClick={() => player.playQueue(playable, 0)}
-              className="inline-flex min-h-12 items-center rounded-full bg-text px-7 text-base font-medium text-ground hover:bg-muted active:scale-[0.98]"
+              className={`${buttonStyles.primary} min-h-12 px-7 text-base md:min-h-12`}
             >
               Tocar tudo
             </button>
@@ -89,7 +90,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
                   {allowDownload && (
                     <a
                       href={`/api/s/${token}/download/${t.id}`}
-                      className="flex min-h-11 shrink-0 items-center rounded-full bg-raised px-4 text-sm font-medium hover:bg-raised-hover md:min-h-9"
+                      className={`${buttonStyles.secondary} shrink-0 px-4`}
                     >
                       Baixar
                     </a>
@@ -103,7 +104,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
 
       <footer className="mt-16 flex flex-col gap-2 text-base text-muted">
         <p>Guarde e compartilhe suas próprias demos.</p>
-        <Link href="/" className="self-start font-medium text-text underline underline-offset-4">
+        <Link href="/" className="flex min-h-11 items-center self-start font-medium text-text underline underline-offset-4">
           Conhecer o MyDemos
         </Link>
       </footer>

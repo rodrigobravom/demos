@@ -71,4 +71,7 @@ test("projeto compartilhado sem faixas prontas mostra aviso, sem player", async 
   await expect(anon.getByRole("heading", { name: "Vazio" })).toBeVisible();
   await expect(anon.getByText(MESSAGES.emptyProject)).toBeVisible();
   await expect(anon.getByRole("button", { name: /^Tocar/ })).toHaveCount(0);
+  await expect(anon.getByText(/compartilhado pelo MyDemos/)).toBeVisible();
+  await expect(anon.getByRole("link", { name: "Conhecer o MyDemos" })).toHaveAttribute("href", "/");
+  await expect(anon.getByRole("heading", { level: 1 })).toHaveCSS("text-transform", "uppercase");
 });
