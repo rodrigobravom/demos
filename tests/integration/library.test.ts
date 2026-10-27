@@ -180,3 +180,62 @@ describe("projetos", () => {
     ).toBe(404);
   });
 });
+
+describe("semente da arte da capa", () => {
+  const patchCover = (user: TestUser, id: string, data: unknown) =>
+    patchProject(
+      authed(`/api/projects/${id}`, user.accessToken, { method: "PATCH", body: JSON.stringify(data) }),
+      ctx({ id }),
+    );
+  const listed = async (user: TestUser, id: string) =>
+    ((await (await listProjects(authed("/api/projects", user.accessToken))).json()).projects as { id: string; coverSeed: number | null }[]).find(
+      (p) => p.id === id,
+    );
+
+  test("projeto novo vem sem semente", async () => {
+    const u = await createTestUser();
+    const created = await createProject(
+      authed("/api/projects", u.accessToken, { method: "POST", body: JSON.stringify({ name: "Fila" }) }),
+    );
+    const { project } = await created.json();
+    expect(project.coverSeed).toBeNull();
+    expect((await listed(u, project.id))?.coverSeed).toBeNull();
+  });
+
+  test("salvar a semente da arte", async () => {
+    const u = await createTestUser();
+    const p = await seedProject(u);
+    const res = await patchCover(u, p.id, { coverSeed: 42 });
+    expect(res.status).toBe(200);
+    expect((await res.json()).project.coverSeed).toBe(42);
+    expect((await listed(u, p.id))?.coverSeed).toBe(42);
+    expect((await (await patchCover(u, p.id, { coverSeed: null })).json()).project.coverSeed).toBeNull();
+  });
+
+  test("semente inválida dá 400 invalid_cover_seed", async () => {
+    const u = await createTestUser();
+    const p = await seedProject(u);
+    for (const coverSeed of [-1, 1.5, "7", 2147483648]) {
+      const res = await patchCover(u, p.id, { coverSeed });
+      expect(res.status, String(coverSeed)).toBe(400);
+      expect((await res.json()).error.code).toBe("invalid_cover_seed");
+    }
+  });
+
+  test("renomear mantém a semente", async () => {
+    const u = await createTestUser();
+    const p = await seedProject(u);
+    await patchCover(u, p.id, { coverSeed: 9 });
+    const renamed = await (await patchCover(u, p.id, { name: "Novo" })).json();
+    expect(renamed.project).toMatchObject({ name: "Novo", coverSeed: 9 });
+  });
+
+  test("outra pessoa não muda a semente", async () => {
+    const a = await createTestUser();
+    const b = await createTestUser();
+    const p = await seedProject(a);
+    await patchCover(a, p.id, { coverSeed: 5 });
+    expect((await patchCover(b, p.id, { coverSeed: 6 })).status).toBe(404);
+    expect((await listed(a, p.id))?.coverSeed).toBe(5);
+  });
+});

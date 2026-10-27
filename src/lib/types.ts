@@ -19,6 +19,8 @@ export type ProjectDTO = {
   name: string;
   trackCount: number;
   createdAt: string;
+  // Semente da arte escolhida em "Outra arte"; null = a arte que nasce do nome.
+  coverSeed: number | null;
 };
 
 export type ShareLinkDTO = {
