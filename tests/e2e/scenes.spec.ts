@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { MESSAGES } from "../../src/lib/messages";
 import { expectNoHorizontalScroll } from "../helpers/e2e-actions";
 
 // Rola até uma fração da cena (0 = começo do palco grudado, 1 = fim). Antes, espera o palco começar: a cena
@@ -45,6 +46,18 @@ test.describe("computador", () => {
     await expect(heading).toBeInViewport();
     await expect(heading).toBeVisible();
     await expect(junte).toBeFocused();
+  });
+
+  // A composição parada já tem os três celulares; o teste olha o celular da cena viva e a ordem dos estados.
+  test("cena 3 chega ao download e ao link desligado", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-link"]')).toHaveClass(/is-live/);
+    const phone = page.locator('[data-part="live-phone"]');
+    await scrollScene(page, "scene-link", 0.75);
+    await expect(phone.getByText("Baixar", { exact: true })).toBeVisible();
+    await expect(phone.getByText(MESSAGES.linkUnavailable)).toBeHidden();
+    await scrollScene(page, "scene-link", 1);
+    await expect(phone.getByText(MESSAGES.linkUnavailable)).toBeVisible();
   });
 
   test("de 1440 para 390, as etapas empilham sem rolagem horizontal", async ({ page }) => {

@@ -383,6 +383,47 @@ html.js .scene.is-live > .scene-stage {
   }
 }
 
+/* Cena 3 viva: em cima o título e a frase da vez; embaixo o gravador à esquerda, o celular à direita e o meio
+   livre para a etiqueta do link atravessar. As medidas saem da altura que sobra (unidades cqh do contêiner). */
+[data-scene="scene-link"] [data-part="beats"],
+[data-scene="scene-link"] [data-part="live"] {
+  display: none;
+}
+[data-scene="scene-link"].is-live > .scene-stage {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6rem;
+  padding-bottom: 2rem;
+}
+[data-scene="scene-link"].is-live [data-part="rest"] {
+  display: none;
+}
+[data-scene="scene-link"].is-live [data-part="beats"] {
+  display: grid;
+}
+[data-scene="scene-link"].is-live [data-part="beat-text"] {
+  grid-area: 1 / 1;
+}
+[data-scene="scene-link"].is-live [data-part="live"] {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  container-type: size;
+}
+[data-scene="scene-link"].is-live [data-part="live-recorder"] {
+  width: min(45%, 100cqh * 0.667);
+}
+[data-scene="scene-link"].is-live [data-part="live-side"] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(300px, 45%, (100cqh - 6.5rem) * 0.52);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js .scene.is-live {
     height: auto;

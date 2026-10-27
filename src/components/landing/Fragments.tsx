@@ -172,15 +172,18 @@ function PlayerStrip() {
   );
 }
 
-function Toggle({ label, on }: { label: string; on: boolean }) {
+// O interruptor desenhado em camadas (trilho, parte ligada e bolinha) para a cena poder ligar e desligar
+// só com opacidade e transform.
+function Toggle({ label, on, part }: { label: string; on: boolean; part: string }) {
   return (
     <span className="flex items-center justify-between gap-4 py-2 text-sm">
       <span>{label}</span>
-      <span
-        data-part={`toggle-${on ? "on" : "off"}`}
-        className={`relative h-5 w-8 shrink-0 rounded-full ${on ? "bg-text" : "bg-control"}`}
-      >
-        <span className={`absolute top-0.5 size-4 rounded-full bg-ground ${on ? "left-3.5" : "left-0.5"}`} />
+      <span data-part={part} className="relative h-5 w-8 shrink-0 rounded-full bg-control">
+        <span data-part="toggle-on" className={`absolute inset-0 rounded-full bg-text ${on ? "" : "opacity-0"}`} />
+        <span
+          data-part="toggle-knob"
+          className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-ground ${on ? "translate-x-3" : ""}`}
+        />
       </span>
     </span>
   );
@@ -190,8 +193,8 @@ function Toggle({ label, on }: { label: string; on: boolean }) {
 export function ShareControls({ download, active }: { download: boolean; active: boolean }) {
   return (
     <div data-ui className="rounded-[var(--radius-card)] bg-surface px-4 py-2 text-text">
-      <Toggle label="Permitir download" on={download} />
-      <Toggle label="Link ativo" on={active} />
+      <Toggle label="Permitir download" on={download} part="toggle-download" />
+      <Toggle label="Link ativo" on={active} part="toggle-active" />
     </div>
   );
 }
@@ -202,36 +205,58 @@ const SHARED_TRACKS = [
   { title: "Ponte v3", time: "1:05" },
 ];
 
+const notch = <span className="mx-auto mb-4 h-1.5 w-14 shrink-0 rounded-full bg-raised" />;
+
+const unavailable = (
+  <div className="flex flex-1 flex-col items-start justify-center gap-4 pb-10">
+    <Mark size={36} />
+    <p className="font-display text-[clamp(13px,9.5cqi,18px)] leading-[1.06] tracking-[-0.03em] uppercase">
+      {MESSAGES.linkUnavailable}
+    </p>
+  </div>
+);
+
 // O celular de quem recebe o link, com a página pública do álbum.
 // download: o dono ligou "Permitir download". off: o dono desligou o link.
-export function PhoneSharedFragment({ download = false, off = false }: { download?: boolean; off?: boolean }) {
+// live: a versão da cena, que já traz o botão Baixar e a tela de link desligado para a timeline mostrar.
+export function PhoneSharedFragment({
+  download = false,
+  off = false,
+  live = false,
+}: {
+  download?: boolean;
+  off?: boolean;
+  live?: boolean;
+}) {
   return (
     <div data-ui className="w-full rounded-[34px] bg-putty p-2.5">
-      <div className="relative flex aspect-[9/17] flex-col overflow-hidden rounded-[26px] bg-ground px-4 pt-5 text-left text-text">
-        <span className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-raised" />
-        {off ? (
-          <div className="flex flex-1 flex-col items-start justify-center gap-4 pb-10">
-            <Mark size={36} />
-            <p className="font-display text-[18px] leading-[1.06] tracking-[-0.03em] uppercase">
-              {MESSAGES.linkUnavailable}
-            </p>
-          </div>
+      {/* Os títulos da tela seguem a largura dela (cqi): o mesmo celular serve de 130px a 300px. */}
+      <div className="relative flex aspect-[9/17] flex-col overflow-hidden rounded-[26px] bg-ground px-4 pt-5 text-left text-text [container-type:inline-size]">
+        {notch}
+        {off && !live ? (
+          unavailable
         ) : (
           <>
-            <AlbumCover name="Primeiro EP" className="w-[62%]" />
-            <p className="mt-4 font-display text-[18px] leading-none tracking-[-0.03em] uppercase">Primeiro EP</p>
+            <AlbumCover name="Primeiro EP" className="w-[62%] shrink-0" />
+            <p className="mt-4 font-display text-[clamp(13px,8cqi,18px)] leading-none tracking-[-0.03em] uppercase">
+              Primeiro EP
+            </p>
             <p className="mt-1.5 text-xs text-muted">3 faixas, 7:05 no total</p>
             <div className="mt-3 flex gap-2">
               <span className="inline-flex min-h-9 items-center rounded-[10px] bg-putty px-3 text-xs font-medium text-ground">
                 Tocar tudo
               </span>
-              {download && (
-                <span className="inline-flex min-h-9 items-center rounded-[10px] bg-raised px-3 text-xs font-medium">
+              {(download || live) && (
+                <span
+                  data-part="phone-download"
+                  className="inline-flex min-h-9 items-center rounded-[10px] bg-raised px-3 text-xs font-medium"
+                >
                   Baixar
                 </span>
               )}
             </div>
-            <ol className="mt-3 overflow-hidden rounded-[12px] bg-surface">
+            {/* Num celular desenhado pequeno, quem encolhe é a lista (a capa e o player ficam inteiros). */}
+            <ol className="mt-3 min-h-0 overflow-hidden rounded-[12px] bg-surface">
               {SHARED_TRACKS.map((t, i) => (
                 <li key={t.title} className="flex items-center gap-2 border-b border-rule px-3 py-2 last:border-b-0">
                   <span className="num w-3 text-right text-xs text-faint">{i + 1}</span>
@@ -240,7 +265,7 @@ export function PhoneSharedFragment({ download = false, off = false }: { downloa
                 </li>
               ))}
             </ol>
-            <div className="mt-auto mb-4 rounded-[12px] bg-putty p-1.5">
+            <div className="mt-auto mb-4 shrink-0 rounded-[12px] bg-putty p-1.5">
               <div className="rounded-[8px] bg-ground px-2.5 py-1.5">
                 <p className="truncate text-xs font-medium">Voz guia, refrão</p>
                 <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised">
@@ -249,6 +274,12 @@ export function PhoneSharedFragment({ download = false, off = false }: { downloa
               </div>
             </div>
           </>
+        )}
+        {live && (
+          <div data-part="phone-off" className="absolute inset-0 flex flex-col bg-ground px-4 pt-5">
+            {notch}
+            {unavailable}
+          </div>
         )}
       </div>
     </div>

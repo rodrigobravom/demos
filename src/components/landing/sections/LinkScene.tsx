@@ -1,5 +1,11 @@
+"use client";
+
+import { useRef } from "react";
+import { Recorder } from "../../brand/Recorder";
 import { PhoneSharedFragment, ShareControls } from "../Fragments";
 import { LANDING } from "../copy";
+import type { SceneOptions } from "../scenes/stage";
+import { useScene } from "../scenes/useScene";
 
 const { link } = LANDING;
 
@@ -10,18 +16,124 @@ const STATES = [
   { download: true, active: false },
 ];
 
-// Cena 3, "o link viaja". Composição final: os três estados lado a lado, cada um com os interruptores
-// do dono em cima e o celular de quem recebe embaixo.
+// A tecla ↗ no desenho de 600x900 do gravador: de onde a etiqueta do link sai.
+const SHARE_KEY = { x: 470 / 600, y: 790 / 900 };
+
+// Quando cada frase da cena está na tela: a do download entra quando o interruptor liga, a última quando o link desliga.
+const BEAT_TIMES: [number, number][] = [
+  [0, 0.52],
+  [0.57, 0.76],
+  [0.81, 1],
+];
+
+// O link sai da tecla ↗ como uma etiqueta e atravessa até o celular; o celular entra e a faixa toca; o dono liga
+// "Permitir download" e o Baixar aparece; por fim desliga "Link ativo" e o celular mostra o link indisponível.
+// As posições vêm do layout (offsets), então refazem certo ao mudar o tamanho da janela.
+const SCENE: SceneOptions = {
+  hold: 2,
+  beats: 3,
+  phone: { hold: 1 },
+  build: (tl, { q }) => {
+    const one = (sel: string) => q(sel)[0];
+    const recorder = one('[data-part="live-recorder"]');
+    const phone = one('[data-part="live-phone"]');
+    const chip = one('[data-part="link-chip"]');
+    const from = () => ({
+      x: recorder.offsetLeft + recorder.offsetWidth * SHARE_KEY.x - chip.offsetWidth / 2,
+      y: recorder.offsetTop + recorder.offsetHeight * SHARE_KEY.y - chip.offsetHeight / 2,
+    });
+    const to = () => ({
+      x: phone.offsetLeft + phone.offsetWidth / 2 - chip.offsetWidth / 2,
+      y: phone.offsetTop + phone.offsetHeight * 0.3 - chip.offsetHeight / 2,
+    });
+    tl.fromTo(
+      chip,
+      { x: () => from().x, y: () => from().y, scale: 0.6, autoAlpha: 0 },
+      { scale: 1, autoAlpha: 1, duration: 0.05 },
+      0,
+    );
+    tl.to(chip, { x: () => to().x, y: () => to().y, ease: "power1.inOut", duration: 0.25 }, 0.05);
+    tl.to(chip, { scale: 0.4, autoAlpha: 0, duration: 0.06 }, 0.3);
+    q('[data-part="live-side"] > *').forEach((el) =>
+      tl.fromTo(el, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: "power2.out", duration: 0.1 }, 0.28),
+    );
+    tl.fromTo(q('[data-part="live-phone"] [data-part="phone-progress"]'), { scaleX: 0.15 }, { scaleX: 1, duration: 0.22 }, 0.38);
+
+    const download = '[data-part="live-side"] [data-part="toggle-download"]';
+    tl.to(q(`${download} [data-part="toggle-knob"]`), { x: 12, duration: 0.05 }, 0.6);
+    tl.fromTo(q(`${download} [data-part="toggle-on"]`), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.6);
+    tl.fromTo(
+      q('[data-part="live-phone"] [data-part="phone-download"]'),
+      { autoAlpha: 0, scale: 0.8 },
+      { autoAlpha: 1, scale: 1, duration: 0.06 },
+      0.64,
+    );
+
+    const active = '[data-part="live-side"] [data-part="toggle-active"]';
+    tl.to(q(`${active} [data-part="toggle-knob"]`), { x: -12, duration: 0.05 }, 0.82);
+    tl.fromTo(q(`${active} [data-part="toggle-on"]`), { opacity: 1 }, { opacity: 0, duration: 0.05 }, 0.82);
+    tl.fromTo(q('[data-part="live-phone"] [data-part="phone-off"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.86);
+
+    q('[data-part="beat-text"]').forEach((el, i) => {
+      const [start, end] = BEAT_TIMES[i];
+      if (start > 0) tl.fromTo(el, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.04 }, start);
+      if (end < 1) tl.to(el, { autoAlpha: 0, y: -24, duration: 0.04 }, end);
+    });
+  },
+};
+
+// Cena 3, "o link viaja". Composição final (sem script, movimento reduzido): os três estados lado a lado, cada um
+// com os interruptores do dono em cima e o celular de quem recebe embaixo.
 export function LinkScene() {
+  const ref = useRef<HTMLElement>(null);
+  useScene(ref, SCENE);
   return (
-    <section className="scene" data-scene="scene-link" aria-labelledby="link-titulo">
+    <section ref={ref} className="scene" data-scene="scene-link" aria-labelledby="link-titulo">
       <div className="scene-stage px-4 pt-28 md:px-8 md:pt-40">
-        <h2 id="link-titulo" className="font-display text-head tracking-[-0.03em] uppercase">
-          {link.title}
-        </h2>
+        <div data-part="top" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+          <h2 id="link-titulo" className="font-display text-head tracking-[-0.03em] uppercase">
+            {link.title}
+          </h2>
+          {/* Só com a cena viva: as três frases na mesma célula, uma de cada vez. */}
+          <div data-part="beats" className="w-full md:w-[min(34rem,55%)]">
+            {link.beats.map(([first, second], i) => (
+              <div key={first} data-move data-part="beat-text">
+                <h3 className="font-display text-lead tracking-[-0.03em] uppercase">
+                  <span className="block">{first}</span>
+                  <span className="block">{second}</span>
+                </h3>
+                <p className="mt-3 max-w-[40ch] text-body text-muted">{link.details[i]}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Só com a cena viva: o gravador com o link copiado, a etiqueta que viaja e o celular de quem recebe. */}
+        <div data-part="live" aria-hidden>
+          <div data-part="live-recorder">
+            <Recorder screen={{ top: "Link copiado", title: "mydemos.app/s/Xk3p", progress: 1 }} lit="share" />
+          </div>
+          <div data-part="live-side">
+            <ShareControls download={false} active />
+            <div data-part="live-phone">
+              <PhoneSharedFragment live />
+            </div>
+          </div>
+          <span
+            data-move
+            data-part="link-chip"
+            className="absolute top-0 left-0 rounded-[var(--radius-control)] bg-accent px-3 py-2 text-sm font-medium whitespace-nowrap text-ground"
+          >
+            mydemos.app/s/Xk3p
+          </span>
+        </div>
+
         {/* Lado a lado só a partir de 1440px (wide), onde a linha mais longa ("desligue quando quiser") cabe na coluna;
             de 768px a 1439px, cada estado é uma linha com o celular à esquerda e o texto à direita; no celular, empilhados. */}
-        <ol className="mt-12 flex flex-col gap-16 md:mt-16 lg:gap-24 wide:grid wide:grid-cols-3 wide:gap-6">
+        <ol
+          data-part="rest"
+          className="mt-12 flex flex-col gap-16 md:mt-16 lg:gap-24 wide:grid wide:grid-cols-3 wide:gap-6"
+        >
           {link.beats.map(([first, second], i) => (
             <li
               key={first}
@@ -29,10 +141,10 @@ export function LinkScene() {
               className="flex flex-col md:grid md:grid-cols-12 md:items-center md:gap-x-8 wide:flex wide:items-stretch"
             >
               <div className="w-[72vw] max-w-[300px] md:col-span-5 md:w-full md:justify-self-center">
-                <div data-move data-part="controls">
+                <div data-part="controls">
                   <ShareControls download={STATES[i].download} active={STATES[i].active} />
                 </div>
-                <div data-move data-part="phone" className="mt-4">
+                <div data-part="phone" className="mt-4">
                   <PhoneSharedFragment download={STATES[i].download} off={!STATES[i].active} />
                 </div>
               </div>
