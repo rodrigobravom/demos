@@ -12,15 +12,16 @@ export type Shape = (
 ) & { fill?: string; stroke?: string; strokeWidth?: number; box: Box };
 export type CoverArt = { palette: Palette; composition: Composition; shapes: Shape[] };
 
-// Paletas escolhidas a dedo: fundo, duas cores e a tinta do nome (contraste ≥ 4,5:1 com o fundo).
+// Paletas escolhidas a dedo: fundo, duas cores (contraste ≥ 2:1 com o fundo, para a arte não virar mancha na
+// miniatura de 40px) e a tinta do nome (contraste ≥ 4,5:1 com o fundo).
 // Seis fundos claros e seis escuros, nada de violeta/índigo.
 export const PALETTES: readonly Palette[] = [
   { ground: "#e9dfcc", one: "#d9482b", two: "#1f3a5f", ink: "#1a1a1a" },
-  { ground: "#f1b5b0", one: "#0f5257", two: "#f4e9da", ink: "#0f5257" },
-  { ground: "#9cc5d9", one: "#f2c230", two: "#1d3557", ink: "#1d3557" },
+  { ground: "#f1b5b0", one: "#0f5257", two: "#a8324a", ink: "#0f5257" },
+  { ground: "#9cc5d9", one: "#c2410c", two: "#1d3557", ink: "#1d3557" },
   { ground: "#c9c5bc", one: "#e4572e", two: "#2d2d2d", ink: "#2d2d2d" },
   { ground: "#f3e3a1", one: "#1b1b1b", two: "#d1495b", ink: "#1b1b1b" },
-  { ground: "#b9c9a7", one: "#a23b2a", two: "#f2ede0", ink: "#1f2a1c" },
+  { ground: "#b9c9a7", one: "#a23b2a", two: "#33452f", ink: "#1f2a1c" },
   { ground: "#1e3b2f", one: "#e3a72f", two: "#e8dcc8", ink: "#f2ede4" },
   { ground: "#16324f", one: "#e9c46a", two: "#f4a261", ink: "#f4ebdd" },
   { ground: "#5e1f28", one: "#f2a7a0", two: "#f5ebdd", ink: "#f5ebdd" },

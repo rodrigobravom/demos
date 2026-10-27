@@ -1,3 +1,4 @@
+import { nameSeed } from "../cover";
 import { adminClient } from "../supabase/admin";
 import type { ShareLinkDTO } from "../types";
 
@@ -85,9 +86,12 @@ export async function getSharedItem(token: string): Promise<SharedItem | null> {
     const album = track.project_id
       ? (await admin.from("projects").select("name, cover_seed").eq("id", track.project_id).maybeSingle()).data
       : null;
-    const cover = album
-      ? { name: album.name as string, seed: album.cover_seed as number | null }
-      : { name: track.title, seed: null };
+    // A arte é a do álbum (a escolhida ou a do nome dele), mas o nome escrito na capa é o da faixa: quem recebe
+    // uma faixa não vê o nome do projeto, que pode ser de trabalho.
+    const cover = {
+      name: track.title,
+      seed: album ? ((album.cover_seed as number | null) ?? nameSeed(album.name as string)) : null,
+    };
     return { link, kind: "track", title: track.title, cover, tracks: ready ? [toSharedTrack(track)] : [] };
   }
 

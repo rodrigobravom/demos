@@ -46,6 +46,8 @@ export default function ProjetoPage() {
   const [shownSeed, setShownSeed] = useState<number | null | undefined>(undefined);
   const wantedSeed = useRef<number | null>(null);
   const savingSeed = useRef(false);
+  // A última semente que o servidor confirmou nesta tela (undefined = nenhuma ainda: vale a do projeto).
+  const confirmedSeed = useRef<number | null | undefined>(undefined);
   const coverSeed = shownSeed !== undefined ? shownSeed : (project?.coverSeed ?? null);
 
   async function anotherArt() {
@@ -59,10 +61,11 @@ export default function ProjetoPage() {
       do {
         sent = wantedSeed.current;
         await api(`/api/projects/${id}`, { method: "PATCH", json: { coverSeed: sent } });
+        confirmedSeed.current = sent;
       } while (wantedSeed.current !== sent);
       reload();
     } catch (error) {
-      setShownSeed(undefined);
+      setShownSeed(confirmedSeed.current);
       toast(errorMessage(error));
     } finally {
       savingSeed.current = false;

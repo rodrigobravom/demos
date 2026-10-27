@@ -98,11 +98,12 @@ export const LANDING = {
     sentence: "A arte nasce do nome do projeto. Escreva o nome do seu e veja. Não gostou? Peça outra.",
     initial: "Primeiro EP",
     another: "Outra arte",
-    // Como na tela Projetos do app: capa, nome e quantas faixas.
+    // Como na tela Projetos do app: capa, nome e quantas faixas. Cada um com uma arte escolhida em "Outra arte"
+    // (a semente), para a vitrine mostrar composições diferentes da capa grande e entre si: sol, arcos e anéis.
     others: [
-      { name: "Verão 2026", tracks: "4 faixas" },
-      { name: "Ensaio aberto", tracks: "2 faixas" },
-      { name: "Fita do quarto", tracks: "7 faixas" },
+      { name: "Verão 2026", tracks: "4 faixas", seed: 27 },
+      { name: "Ensaio aberto", tracks: "2 faixas", seed: 142 },
+      { name: "Fita do quarto", tracks: "7 faixas", seed: 44 },
     ],
   },
   link: {

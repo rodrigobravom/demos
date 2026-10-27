@@ -4,6 +4,7 @@ import { PATCH as patchLink } from "@/app/api/share-links/[id]/route";
 import { GET as publicPlay } from "@/app/api/s/[token]/play/[trackId]/route";
 import { GET as publicDownload } from "@/app/api/s/[token]/download/[trackId]/route";
 import { DELETE as deleteTrack } from "@/app/api/tracks/[id]/route";
+import { nameSeed } from "@/lib/cover";
 import { getSharedItem } from "@/lib/share/server";
 import { authed, ctx } from "../helpers/api";
 import { seedProject, seedTrack } from "../helpers/seed";
@@ -131,13 +132,22 @@ describe("arte no link compartilhado", () => {
     expect((await getSharedItem(link.token))!.cover).toEqual({ name: "Verão 2026", seed: 77 });
   });
 
-  test("link de faixa usa a arte do projeto da faixa", async () => {
+  // A arte é a do álbum, mas o nome escrito é o da faixa: o nome do projeto nunca sai num link de faixa.
+  test("link de faixa usa a arte do projeto da faixa, sem mostrar o nome do projeto", async () => {
     const u = await createTestUser();
-    const p = await seedProject(u, "Primeiro EP");
+    const p = await seedProject(u, "Álbum p/ gravadora X");
     await setSeed(p.id, 5);
     const t = await seedTrack(u, { title: "Voz guia", projectId: p.id });
-    const { link } = await share(u, { trackId: t.id });
-    expect((await getSharedItem(link.token))!.cover).toEqual({ name: "Primeiro EP", seed: 5 });
+    const item = await getSharedItem((await share(u, { trackId: t.id })).link.token);
+    expect(item!.cover).toEqual({ name: "Voz guia", seed: 5 });
+    expect(JSON.stringify(item)).not.toContain("gravadora");
+
+    // Projeto sem arte escolhida: a semente é a do nome do projeto, então a arte é a mesma da capa dele.
+    const q = await seedProject(u, "Rejeitadas");
+    const r = await seedTrack(u, { title: "Ponte v3", projectId: q.id });
+    const other = await getSharedItem((await share(u, { trackId: r.id })).link.token);
+    expect(other!.cover).toEqual({ name: "Ponte v3", seed: nameSeed("Rejeitadas") });
+    expect(JSON.stringify(other)).not.toContain("Rejeitadas");
   });
 
   test("faixa sem projeto usa a arte do título", async () => {

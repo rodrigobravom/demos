@@ -60,7 +60,7 @@ export function Covers() {
                 data-reveal="grow"
                 style={{ "--delay": `${150 + i * 140}ms` } as React.CSSProperties}
               >
-                <AlbumCover name={other.name} showName={false} />
+                <AlbumCover name={other.name} seed={other.seed} showName={false} />
                 <span className="mt-2 flex flex-col">
                   <span className="truncate text-sm font-medium">{other.name}</span>
                   <span className="num text-xs text-faint">{other.tracks}</span>

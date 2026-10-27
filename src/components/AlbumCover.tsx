@@ -13,11 +13,12 @@ function Piece({ shape }: { shape: Shape }) {
 // pequeno no alto, como numa capa de disco. O tamanho vem da largura do contêiner (container query): abaixo de
 // 196px o nome ficaria menor que 11px e some (ele já está escrito ao lado ou embaixo da capa).
 export function AlbumCover({ name, seed, className = "", showName = true }: AlbumCoverProps) {
-  const { palette, shapes } = coverArt(name, seed);
+  const { palette, composition, shapes } = coverArt(name, seed);
   return (
     <div
       role="img"
       aria-label={`Capa de ${name}`}
+      data-composition={composition}
       className={`@container relative aspect-square overflow-hidden rounded-[var(--radius-art)] ${className}`}
       style={{ background: palette.ground }}
     >

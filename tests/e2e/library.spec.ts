@@ -128,3 +128,29 @@ test("projeto sem arte escolhida mostra a arte do nome", async ({ page }) => {
   const preview = await createProject(page, "Antigo");
   await expect.poll(() => art(page, "Antigo")).toBe(preview);
 });
+
+test("se salvar a arte falhar, a capa volta para a última arte salva e avisa", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  await createProject(page, "Falha");
+  // O primeiro pedido demora e passa; o segundo (mandado pela fila logo depois) o servidor recusa.
+  let patches = 0;
+  await page.route("**/api/projects/*", async (route) => {
+    if (route.request().method() !== "PATCH") return route.continue();
+    patches++;
+    if (patches === 1) {
+      await new Promise((r) => setTimeout(r, 1000));
+      return route.continue();
+    }
+    await route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { code: "internal_error", message: "Não foi possível salvar." } }),
+    });
+  });
+  await page.getByRole("button", { name: "Outra arte" }).click();
+  const first = await art(page, "Falha");
+  await page.getByRole("button", { name: "Outra arte" }).click();
+  await expect(page.getByText("Não foi possível salvar.")).toBeVisible();
+  await expect.poll(() => art(page, "Falha")).toBe(first);
+});

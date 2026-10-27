@@ -62,6 +62,16 @@ test("na página inicial, Outra arte troca a capa e digitar volta para a arte do
   await expect.poll(() => big.evaluate((el) => el.outerHTML)).toBe(original);
 });
 
+// A vitrine da arte: as quatro capas da seção (a grande e as três pequenas) mostram composições diferentes.
+test("as capas de exemplo mostram quatro composições diferentes", async ({ page }) => {
+  await page.goto("/");
+  const kinds = await page
+    .locator('section[aria-labelledby="capas-titulo"] [data-composition]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-composition")));
+  expect(kinds).toHaveLength(4);
+  expect(new Set(kinds).size).toBe(4);
+});
+
 test("sem JavaScript, todas as seções aparecem", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/");

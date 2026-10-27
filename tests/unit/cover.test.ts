@@ -79,6 +79,12 @@ describe("as paletas", () => {
       expect(contrast(p.ink, p.ground), `${p.ink} sobre ${p.ground}`).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Sem isso, um creme sobre fundo claro vira mancha na miniatura de 40px da biblioteca.
+  test("as duas cores das formas se destacam do fundo (≥ 2:1)", () => {
+    for (const p of PALETTES)
+      for (const c of [p.one, p.two]) expect(contrast(c, p.ground), `${c} sobre ${p.ground}`).toBeGreaterThanOrEqual(2);
+  });
+
   test("pelo menos 4 fundos claros e 4 escuros", () => {
     expect(PALETTES.filter((p) => luminance(p.ground) > 0.4).length).toBeGreaterThanOrEqual(4);
     expect(PALETTES.filter((p) => luminance(p.ground) < 0.1).length).toBeGreaterThanOrEqual(4);
