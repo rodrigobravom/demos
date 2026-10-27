@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoHorizontalScroll } from "../helpers/e2e-actions";
 
 // Rola até uma fração da cena (0 = começo do palco grudado, 1 = fim). Antes, espera o palco começar: a cena
 // só fica alta depois que as fontes chegam, e uma rolagem medida antes disso cai no lugar errado.
@@ -22,5 +23,38 @@ test.describe("computador", () => {
     await scrollScene(page, "scene-library");
     await expect(page.getByRole("heading", { name: /Tudo que você grava/ })).toBeInViewport();
     await expect(page.locator('[data-scene="scene-library"]')).toHaveClass(/is-live/);
+  });
+
+  // Com a cena viva, as etapas que não estão na vez ficam escondidas: toBeVisible prova que a etapa certa aparece.
+  test("botão Mande leva à última etapa", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    await page.getByRole("button", { name: "Mande", exact: true }).click();
+    const heading = page.getByRole("heading", { name: /Por fim, mande/ });
+    await expect(heading).toBeInViewport();
+    await expect(heading).toBeVisible();
+  });
+
+  test("teclado: Tab até Junte e Enter mostram a etapa", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    const junte = page.getByRole("button", { name: "Junte", exact: true });
+    await junte.focus();
+    await page.keyboard.press("Enter");
+    const heading = page.getByRole("heading", { name: /Depois, junte/ });
+    await expect(heading).toBeInViewport();
+    await expect(heading).toBeVisible();
+    await expect(junte).toBeFocused();
+  });
+
+  test("de 1440 para 390, as etapas empilham sem rolagem horizontal", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    await expectNoHorizontalScroll(page);
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-rest/);
+    for (const name of [/Primeiro, envie/, /Depois, junte/, /Então, ouça/, /Por fim, mande/])
+      await expect(page.getByRole("heading", { name })).toBeVisible();
   });
 });

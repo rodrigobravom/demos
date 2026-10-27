@@ -336,6 +336,53 @@ html.js .scene.is-live > .scene-stage {
   height: 100%;
 }
 
+/* Cena 2 viva: o gravador da cena à esquerda (4 de 12 colunas no tablet, 5 no computador) e as quatro etapas
+   sobrepostas na mesma célula à direita; os gravadores de cada etapa só existem na composição final. */
+[data-scene="scene-steps"] [data-part="live-recorder"] {
+  display: none;
+}
+[data-scene="scene-steps"].is-live > .scene-stage {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6rem;
+  padding-bottom: 2.5rem;
+}
+[data-scene="scene-steps"].is-live [data-part="live"] {
+  flex: 1;
+  min-height: 0;
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  column-gap: 2rem;
+  align-items: center;
+}
+[data-scene="scene-steps"].is-live [data-part="live-recorder"] {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+}
+[data-scene="scene-steps"].is-live [data-part="live-recorder"] > svg {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+[data-scene="scene-steps"].is-live ol {
+  display: grid;
+}
+[data-scene="scene-steps"].is-live ol > li {
+  grid-area: 1 / 1;
+  display: block;
+}
+[data-scene="scene-steps"].is-live [data-part="recorder"] {
+  display: none;
+}
+@media (min-width: 64rem) {
+  [data-scene="scene-steps"].is-live [data-part="live"] {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.js .scene.is-live {
     height: auto;
