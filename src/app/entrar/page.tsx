@@ -4,7 +4,7 @@ import { LegalFooter } from "@/components/LegalFooter";
 import { Wordmark } from "@/components/Mark";
 import { LoginForm } from "./LoginForm";
 
-export const metadata = { title: "Entrar — Demos" };
+export const metadata = { title: "Entrar — MyDemos" };
 
 export default function EntrarPage() {
   return (

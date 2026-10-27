@@ -18,7 +18,7 @@ export function AlbumCover({ name, className = "", showName = true }: AlbumCover
           {name}
         </span>
       )}
-      <span className="absolute bottom-[2cqi] left-[6cqi] text-[52cqi] leading-[0.8] font-semibold tracking-[-0.06em]">
+      <span className="absolute bottom-[2cqi] left-[6cqi] font-display text-[46cqi] leading-[0.8] tracking-[-0.05em]">
         {art.initials}
       </span>
     </div>

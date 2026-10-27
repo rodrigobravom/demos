@@ -1,20 +1,23 @@
-// Marca do Demos: uma fita cassete vista de frente, em âmbar, com os dois carretéis.
+// Símbolo do MyDemos: o gravador visto de frente, simplificado (tela com a barra âmbar e dois carretéis).
+// Cores em hex, sem variáveis de CSS, para servir também ao ImageResponse dos ícones e da imagem de link.
 export function Mark({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className="shrink-0">
-      <rect x="1" y="5" width="22" height="14" rx="3" fill="var(--color-accent)" />
-      <rect x="4.5" y="8.5" width="15" height="6" rx="3" fill="var(--color-ground)" />
-      <circle cx="8" cy="11.5" r="1.6" fill="var(--color-accent)" />
-      <circle cx="16" cy="11.5" r="1.6" fill="var(--color-accent)" />
+    <svg width={size} height={size} viewBox="0 0 88 88" aria-hidden className="shrink-0">
+      <rect width="88" height="88" rx="22" fill="#d9d4cb" />
+      <rect x="14" y="14" width="60" height="26" rx="6" fill="#141414" />
+      <rect x="20" y="25" width="26" height="4" rx="2" fill="#f2b33d" />
+      <circle cx="31" cy="58" r="11" fill="none" stroke="#141414" strokeWidth={size < 40 ? 6 : 5} />
+      <circle cx="57" cy="58" r="11" fill="none" stroke="#141414" strokeWidth={size < 40 ? 6 : 5} />
+      {size >= 40 && <circle cx="72" cy="20" r="3" fill="#e5484d" />}
     </svg>
   );
 }
 
 export function Wordmark({ size = 24 }: { size?: number }) {
   return (
-    <span className="inline-flex items-center gap-2 font-semibold tracking-tight" style={{ fontSize: size * 0.75 }}>
+    <span className="inline-flex items-center gap-2.5 font-display tracking-[-0.03em] uppercase" style={{ fontSize: size * 0.72 }}>
       <Mark size={size} />
-      Demos
+      MyDemos
     </span>
   );
 }

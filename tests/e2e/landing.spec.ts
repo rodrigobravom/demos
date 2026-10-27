@@ -6,7 +6,7 @@ test("página inicial em tema escuro, sem scroll horizontal no celular", async (
   await expect(page.getByRole("link", { name: "Entrar", exact: true })).toHaveAttribute("href", "/entrar");
   await expect(page.getByRole("link", { name: "Começar grátis" }).first()).toHaveAttribute("href", "/entrar");
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe("rgb(0, 0, 0)");
+  expect(bg).toBe("rgb(20, 20, 20)");
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(375);
 });
