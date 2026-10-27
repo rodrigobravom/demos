@@ -2,9 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { api, errorMessage, notifyLibraryChanged } from "@/lib/client/api";
-import { MESSAGES } from "@/lib/messages";
 import type { TrackDTO } from "@/lib/types";
 import { validateUpload } from "@/lib/validation";
+import { useT } from "../i18n/LocaleProvider";
 import { useToast } from "../ui/Toast";
 
 type UploadUrl = { uploadUrl: string; contentType: string };
@@ -28,6 +28,7 @@ function putWithProgress(url: string, file: File, contentType: string, onProgres
 export function useUploader(opts: { projectId?: string; notify?: boolean } = {}) {
   const { projectId, notify = true } = opts;
   const toast = useToast();
+  const t = useT();
   const [progress, setProgress] = useState<Record<string, number>>({});
 
   const setPct = useCallback((id: string, pct: number | null) => {
@@ -55,13 +56,13 @@ export function useUploader(opts: { projectId?: string; notify?: boolean } = {})
         await api(`/api/tracks/${trackId}/complete`, { method: "POST" });
         return { file, ok: true };
       } catch (error) {
-        return fail(file, error instanceof Error && error.message === "network" ? MESSAGES.offline : errorMessage(error));
+        return fail(file, error instanceof Error && error.message === "network" ? t.common.errors.offline : errorMessage(error, t));
       } finally {
         setPct(trackId, null);
         notifyLibraryChanged();
       }
     },
-    [fail, setPct],
+    [fail, setPct, t],
   );
 
   const upload = useCallback(
@@ -70,7 +71,7 @@ export function useUploader(opts: { projectId?: string; notify?: boolean } = {})
       for (const file of files) {
         const check = validateUpload({ filename: file.name, size: file.size });
         if (!check.ok) {
-          results.push(fail(file, MESSAGES[check.code]));
+          results.push(fail(file, t.app.upload.errors[check.code]));
           continue;
         }
         try {
@@ -82,12 +83,12 @@ export function useUploader(opts: { projectId?: string; notify?: boolean } = {})
           notifyLibraryChanged();
           results.push(await sendFile(res.track.id, file, res));
         } catch (error) {
-          results.push(fail(file, errorMessage(error)));
+          results.push(fail(file, errorMessage(error, t)));
         }
       }
       return results;
     },
-    [fail, projectId, sendFile, setPct],
+    [fail, projectId, sendFile, setPct, t],
   );
 
   const retryUpload = useCallback(
@@ -96,10 +97,10 @@ export function useUploader(opts: { projectId?: string; notify?: boolean } = {})
         const res = await api<UploadUrl>(`/api/tracks/${trackId}/retry`, { method: "POST" });
         return await sendFile(trackId, file, res);
       } catch (error) {
-        return fail(file, errorMessage(error));
+        return fail(file, errorMessage(error, t));
       }
     },
-    [fail, sendFile],
+    [fail, sendFile, t],
   );
 
   return { upload, retryUpload, progress };

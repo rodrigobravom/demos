@@ -5,6 +5,8 @@ import { api, errorMessage } from "@/lib/client/api";
 import type { ShareLinkDTO } from "@/lib/types";
 import { Modal } from "../ui/Modal";
 import { buttonStyles } from "../ui/buttonStyles";
+import { fill } from "@/lib/i18n/fill";
+import { useT } from "../i18n/LocaleProvider";
 import { useToast } from "../ui/Toast";
 
 export type ShareTarget = { trackId: string } | { projectId: string };
@@ -28,6 +30,8 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
 
 export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
   const toast = useToast();
+  const t = useT();
+  const text = t.app.share;
   const [link, setLink] = useState<ShareLinkDTO | null>(null);
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator !== "undefined" && "share" in navigator;
@@ -36,9 +40,9 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
   useEffect(() => {
     api<{ link: ShareLinkDTO }>("/api/share-links", { method: "POST", json: target }).then(
       (r) => setLink(r.link),
-      (e) => toast(errorMessage(e)),
+      (e) => toast(errorMessage(e, t)),
     );
-  }, [target, toast]);
+  }, [target, toast, t]);
 
   // A chave muda na hora; se o servidor recusar, volta ao estado anterior.
   async function update(changes: { isActive?: boolean; allowDownload?: boolean }) {
@@ -50,7 +54,7 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
       setLink(r.link);
     } catch (e) {
       setLink(previous);
-      toast(errorMessage(e));
+      toast(errorMessage(e, t));
     }
   }
 
@@ -60,26 +64,26 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
       await navigator.clipboard.writeText(link.url);
       setCopied(true);
     } catch {
-      toast("Não foi possível copiar. Segure o link para copiar.");
+      toast(text.copyFailed);
     }
   }
 
   return (
-    <Modal open title={`Compartilhar “${title}”`} onClose={onClose}>
+    <Modal open title={fill(text.title, { title })} onClose={onClose}>
       {!link ? (
-        <p className="text-muted">Gerando link…</p>
+        <p className="text-muted">{text.loading}</p>
       ) : (
         <div className="flex flex-col gap-4">
           <input
             readOnly
-            aria-label="Link"
+            aria-label={text.link}
             value={link.url}
             onFocus={(e) => e.target.select()}
             className={`${buttonStyles.input} ${link.isActive ? "" : "text-faint line-through"}`}
           />
           <div className="flex flex-wrap gap-2">
             <button type="button" className={buttonStyles.primary} onClick={copy}>
-              Copiar link
+              {text.copy}
             </button>
             {canShare && (
               <button
@@ -87,22 +91,21 @@ export function ShareDialog({ target, title, onClose }: ShareDialogProps) {
                 className={buttonStyles.secondary}
                 onClick={() => navigator.share({ title, url: link.url }).catch(() => {})}
               >
-                Compartilhar…
+                {text.system}
               </button>
             )}
           </div>
-          {copied && <p className="text-sm text-positive">Link copiado</p>}
+          {copied && <p className="text-sm text-positive">{text.copied}</p>}
           <div className="flex flex-col border-t border-rule pt-2">
             <Switch
-              label="Permitir download"
+              label={text.allowDownload}
               checked={link.allowDownload}
               onChange={(v) => update({ allowDownload: v })}
             />
-            <Switch label="Link ativo" checked={link.isActive} onChange={(v) => update({ isActive: v })} />
+            <Switch label={text.active} checked={link.isActive} onChange={(v) => update({ isActive: v })} />
           </div>
           <p className="text-xs text-faint">
-            Quem tiver o link ouve sem precisar de conta.{" "}
-            {link.allowDownload ? "Também pode baixar o arquivo original." : "Não aparece botão de download."}
+            {text.noAccount} {link.allowDownload ? text.canDownload : text.noDownload}
           </p>
         </div>
       )}

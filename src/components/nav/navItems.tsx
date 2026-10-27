@@ -4,7 +4,7 @@ const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeL
 export const NAV_ITEMS = [
   {
     href: "/biblioteca",
-    label: "Biblioteca",
+    key: "library" as const,
     icon: (
       <svg className={icon} viewBox="0 0 24 24" {...stroke} aria-hidden>
         <path d="M9 18V5l12-2v13" />
@@ -15,7 +15,7 @@ export const NAV_ITEMS = [
   },
   {
     href: "/projetos",
-    label: "Projetos",
+    key: "projects" as const,
     icon: (
       <svg className={icon} viewBox="0 0 24 24" {...stroke} aria-hidden>
         <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -26,7 +26,7 @@ export const NAV_ITEMS = [
   },
   {
     href: "/conta",
-    label: "Conta",
+    key: "account" as const,
     icon: (
       <svg className={icon} viewBox="0 0 24 24" {...stroke} aria-hidden>
         <circle cx="12" cy="8" r="4" />

@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "../Mark";
+import { useT } from "../i18n/LocaleProvider";
 import { isActive, NAV_ITEMS } from "./navItems";
 
 // Computador: barra lateral no mesmo chão grafite, separada por uma linha. O item ativo ganha um painel.
 export function Sidebar() {
   const pathname = usePathname();
+  const { nav } = useT().app;
   return (
     <nav
-      aria-label="Navegação lateral"
+      aria-label={nav.side}
       className="sticky top-0 hidden h-dvh w-[210px] shrink-0 flex-col border-r border-border px-3 py-5 md:flex"
     >
-      <Link href="/biblioteca" aria-label="MyDemos, ir para a biblioteca" className="mb-7 px-3">
+      <Link href="/biblioteca" aria-label={nav.home} className="mb-7 px-3">
         <Wordmark size={26} />
       </Link>
       {NAV_ITEMS.map((item) => {
@@ -28,7 +30,7 @@ export function Sidebar() {
             }`}
           >
             {item.icon}
-            {item.label}
+            {nav[item.key]}
           </Link>
         );
       })}

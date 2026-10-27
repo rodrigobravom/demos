@@ -11,28 +11,33 @@ import { AlbumCover } from "@/components/AlbumCover";
 import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { Modal } from "@/components/ui/Modal";
+import { useT } from "@/components/i18n/LocaleProvider";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useToast } from "@/components/ui/Toast";
 import { UploadButton } from "@/components/upload/UploadButton";
 import { useUploader } from "@/components/upload/useUploader";
 import { api, errorMessage } from "@/lib/client/api";
 import { randomCoverSeed } from "@/lib/cover";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { count, fill } from "@/lib/i18n/fill";
 import { formatDuration } from "@/lib/format";
 import type { TrackDTO } from "@/lib/types";
 
 type Dialog = "rename" | "delete" | null;
 
 // "4 faixas, 12:30 no total": o total soma só as faixas com duração conhecida.
-function summary(tracks: TrackDTO[]): string {
-  const count = tracks.length === 1 ? "1 faixa" : `${tracks.length} faixas`;
-  const total = tracks.reduce((sum, t) => sum + (t.durationSeconds ?? 0), 0);
-  return total > 0 ? `${count}, ${formatDuration(total)} no total` : count;
+function summary(tracks: TrackDTO[], t: Dictionary): string {
+  const n = count(t.app.projects.tracks, tracks.length);
+  const total = tracks.reduce((sum, track) => sum + (track.durationSeconds ?? 0), 0);
+  return total > 0 ? fill(t.app.project.summary, { count: n, total: formatDuration(total) }) : n;
 }
 
 export default function ProjetoPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const toast = useToast();
+  const t = useT();
+  const copy = t.app.project;
   const uploader = useUploader({ projectId: id });
   const uploading = Object.keys(uploader.progress).length > 0;
   const { tracks, projects, reload } = useTracks({ projectId: id }, uploading);
@@ -66,7 +71,7 @@ export default function ProjetoPage() {
       reload();
     } catch (error) {
       setShownSeed(confirmedSeed.current);
-      toast(errorMessage(error));
+      toast(errorMessage(error, t));
     } finally {
       savingSeed.current = false;
     }
@@ -76,7 +81,7 @@ export default function ProjetoPage() {
     try {
       await api(`/api/projects/${id}/reorder`, { method: "POST", json: { trackIds } });
     } catch (error) {
-      toast(errorMessage(error));
+      toast(errorMessage(error, t));
     }
     reload();
   }
@@ -88,7 +93,7 @@ export default function ProjetoPage() {
       setDialog(null);
       reload();
     } catch (error) {
-      toast(errorMessage(error));
+      toast(errorMessage(error, t));
     }
   }
 
@@ -97,16 +102,16 @@ export default function ProjetoPage() {
       await api(`/api/projects/${id}`, { method: "DELETE" });
       router.push("/projetos");
     } catch (error) {
-      toast(errorMessage(error));
+      toast(errorMessage(error, t));
     }
   }
 
   if (tracks && projects.length > 0 && !project) {
     return (
       <main className="px-4 py-10 text-center text-muted">
-        Projeto não encontrado.{" "}
+        {copy.notFound}{" "}
         <Link href="/projetos" className="text-text underline underline-offset-4">
-          Voltar para Projetos
+          {copy.back}
         </Link>
       </main>
     );
@@ -115,21 +120,21 @@ export default function ProjetoPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-[14px] px-4 pt-4 md:px-[29px] md:pt-6">
       <Link href="/projetos" className="flex min-h-11 items-center self-start text-sm text-muted hover:text-text md:min-h-9">
-        ← Projetos
+        {copy.backShort}
       </Link>
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end">
         {project && (
           <div className="flex shrink-0 flex-col items-start gap-3">
             <AlbumCover name={project.name} seed={coverSeed} className="w-36 sm:w-44" />
             <button type="button" className={buttonStyles.secondary} onClick={anotherArt}>
-              Outra arte
+              {copy.another}
             </button>
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="min-w-0">
             <h1 className="truncate font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">{project?.name ?? ""}</h1>
-            {tracks && <p className="num mt-1 text-sm text-muted">{summary(tracks)}</p>}
+            {tracks && <p className="num mt-1 text-sm text-muted">{summary(tracks, t)}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             {project && (
@@ -138,7 +143,7 @@ export default function ProjetoPage() {
                 className={buttonStyles.primary}
                 onClick={() => setSharing({ target: { projectId: id }, title: project.name })}
               >
-                Compartilhar projeto
+                {copy.share}
               </button>
             )}
             <UploadButton onFiles={uploader.upload} variant="secondary" />
@@ -150,10 +155,10 @@ export default function ProjetoPage() {
                 setDialog("rename");
               }}
             >
-              Renomear
+              {copy.rename}
             </button>
             <button type="button" className={buttonStyles.danger} onClick={() => setDialog("delete")}>
-              Excluir projeto
+              {copy.delete}
             </button>
           </div>
         </div>
@@ -164,7 +169,7 @@ export default function ProjetoPage() {
           tracks={tracks}
           projects={projects}
           progress={uploader.progress}
-          emptyText="Nenhuma faixa neste projeto ainda."
+          emptyText={copy.empty}
           onChange={reload}
           onRetryUpload={uploader.retryUpload}
           onPlay={(i) => {
@@ -181,10 +186,10 @@ export default function ProjetoPage() {
         />
       )}
 
-      <Modal open={dialog === "rename"} title="Renomear projeto" onClose={() => setDialog(null)}>
+      <Modal open={dialog === "rename"} title={copy.renameTitle} onClose={() => setDialog(null)}>
         <form onSubmit={rename} className="flex flex-col gap-4">
           <label className={buttonStyles.label}>
-            Nome do projeto
+            {t.app.projects.name}
             <input
               autoFocus
               required
@@ -196,23 +201,23 @@ export default function ProjetoPage() {
           </label>
           <div className="flex justify-end gap-2">
             <button type="button" className={buttonStyles.secondary} onClick={() => setDialog(null)}>
-              Cancelar
+              {t.app.projects.cancel}
             </button>
             <button type="submit" className={buttonStyles.primary}>
-              Salvar
+              {copy.save}
             </button>
           </div>
         </form>
       </Modal>
 
-      <Modal open={dialog === "delete"} title="Excluir projeto" onClose={() => setDialog(null)}>
-        <p className="mb-4">Excluir o projeto “{project?.name}”? As faixas não serão apagadas.</p>
+      <Modal open={dialog === "delete"} title={copy.deleteTitle} onClose={() => setDialog(null)}>
+        <p className="mb-4">{fill(copy.deleteConfirm, { name: project?.name ?? "" })}</p>
         <div className="flex justify-end gap-2">
           <button type="button" className={buttonStyles.secondary} onClick={() => setDialog(null)}>
-            Cancelar
+            {t.app.projects.cancel}
           </button>
           <button type="button" className={buttonStyles.danger} onClick={remove}>
-            Excluir
+            {copy.deleteAction}
           </button>
         </div>
       </Modal>

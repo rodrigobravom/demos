@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/client/api";
 import type { ProjectDTO, TrackDTO } from "@/lib/types";
+import { useT } from "../i18n/LocaleProvider";
 import { useToast } from "../ui/Toast";
 import { TrackMenu } from "./TrackMenu";
 import { TrackRow } from "./TrackRow";
@@ -25,6 +26,7 @@ type TrackListProps = {
 export function TrackList(props: TrackListProps) {
   const { tracks, projects, progress, emptyText, showProject, onChange, onRetryUpload, onReorder } = props;
   const toast = useToast();
+  const t = useT();
   const [menuFor, setMenuFor] = useState<TrackDTO | null>(null);
   const projectsById = new Map(projects.map((p) => [p.id, p]));
 
@@ -44,7 +46,7 @@ export function TrackList(props: TrackListProps) {
       await api(`/api/tracks/${trackId}/retry`, { method: "POST" });
       onChange();
     } catch (error) {
-      toast(errorMessage(error));
+      toast(errorMessage(error, t));
     }
   }
 

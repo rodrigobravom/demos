@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDuration } from "@/lib/format";
+import { useT } from "../i18n/LocaleProvider";
 import { usePlayer } from "./PlayerProvider";
 
 // Teclas redondas grafite sobre o corpo cor de massa, como as do gravador.
@@ -10,6 +11,7 @@ const key = "btn-press flex size-11 shrink-0 items-center justify-center rounded
 // Fica acima da barra inferior no celular e no rodapé (ao lado da barra lateral) no computador.
 export function MiniPlayer({ withNav = true }: { withNav?: boolean }) {
   const { current, isPlaying, currentTime, duration, error, toggle, next, prev, seek } = usePlayer();
+  const { player } = useT().app;
   if (!current) return null;
 
   const position = withNav
@@ -19,7 +21,7 @@ export function MiniPlayer({ withNav = true }: { withNav?: boolean }) {
 
   return (
     <section
-      aria-label="Player"
+      aria-label={player.label}
       className={`fixed inset-x-2 z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-[18px] bg-putty p-2 md:right-4 ${position}`}
     >
       <div className="min-w-0 flex-1 rounded-[10px] bg-ground px-3 pt-2 pb-1.5">
@@ -35,14 +37,14 @@ export function MiniPlayer({ withNav = true }: { withNav?: boolean }) {
           )}
         </div>
         {/* O erro ganha uma linha só dele e quebra se precisar: ao lado do título, não cabia no celular. */}
-        {error && <p className="mt-0.5 text-xs text-negative">{error}</p>}
+        {error && <p className="mt-0.5 text-xs text-negative">{player.error}</p>}
         <div className="relative mt-1 h-4">
           <div className="absolute inset-x-0 top-1.5 h-1 overflow-hidden rounded-full bg-raised">
             <div className="h-full bg-accent" style={{ width: `${played}%` }} />
           </div>
           <input
             type="range"
-            aria-label="Posição"
+            aria-label={player.position}
             min={0}
             max={duration || 0}
             step={0.1}
@@ -52,14 +54,14 @@ export function MiniPlayer({ withNav = true }: { withNav?: boolean }) {
           />
         </div>
       </div>
-        <button type="button" aria-label="Anterior" onClick={prev} className={key}>
+        <button type="button" aria-label={player.prev} onClick={prev} className={key}>
           <svg className="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M6 5h2v14H6zM20 5v14L9 12z" />
           </svg>
         </button>
         <button
           type="button"
-          aria-label={isPlaying ? "Pausar" : "Tocar"}
+          aria-label={isPlaying ? player.pause : player.play}
           onClick={toggle}
           className={`btn-press flex size-11 shrink-0 items-center justify-center rounded-full ${isPlaying ? "bg-accent text-ground" : "bg-ground text-putty-light hover:text-text"}`}
         >
@@ -73,7 +75,7 @@ export function MiniPlayer({ withNav = true }: { withNav?: boolean }) {
             </svg>
           )}
         </button>
-        <button type="button" aria-label="Próxima" onClick={next} className={key}>
+        <button type="button" aria-label={player.next} onClick={next} className={key}>
           <svg className="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
           </svg>

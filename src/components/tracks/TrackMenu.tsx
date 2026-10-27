@@ -5,6 +5,8 @@ import { api, errorMessage, notifyLibraryChanged } from "@/lib/client/api";
 import type { ProjectDTO, TrackDTO } from "@/lib/types";
 import { Modal } from "../ui/Modal";
 import { buttonStyles } from "../ui/buttonStyles";
+import { fill } from "@/lib/i18n/fill";
+import { useT } from "../i18n/LocaleProvider";
 import { useToast } from "../ui/Toast";
 
 type View = "menu" | "rename" | "move" | "delete";
@@ -19,6 +21,8 @@ type TrackMenuProps = {
 
 export function TrackMenu({ track, projects, onClose, onChange, onShare }: TrackMenuProps) {
   const toast = useToast();
+  const t = useT();
+  const copy = t.app.menu;
   const [view, setView] = useState<View>("menu");
   const [title, setTitle] = useState(track.title);
   const [projectId, setProjectId] = useState(track.projectId ?? "");
@@ -32,7 +36,7 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
       notifyLibraryChanged();
       onClose();
     } catch (error) {
-      toast(errorMessage(error));
+      toast(errorMessage(error, t));
     } finally {
       setBusy(false);
     }
@@ -45,23 +49,23 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
       {view === "menu" && (
         <div className="flex flex-col gap-1">
           <button type="button" className={buttonStyles.menuItem} onClick={() => setView("rename")}>
-            Renomear
+            {copy.rename}
           </button>
           <button type="button" className={buttonStyles.menuItem} onClick={() => setView("move")}>
-            Mover para projeto
+            {copy.move}
           </button>
           {onShare && track.status === "ready" && (
             <button type="button" className={buttonStyles.menuItem} onClick={() => onShare(track)}>
-              Compartilhar
+              {copy.share}
             </button>
           )}
           {canDownload && (
             <a href={`/api/tracks/${track.id}/download`} className={buttonStyles.menuItem} onClick={onClose}>
-              Baixar original
+              {copy.download}
             </a>
           )}
           <button type="button" className={`${buttonStyles.menuItem} text-negative`} onClick={() => setView("delete")}>
-            Excluir
+            {copy.delete}
           </button>
         </div>
       )}
@@ -75,7 +79,7 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
           }}
         >
           <label className={buttonStyles.label}>
-            Nome da faixa
+            {copy.trackName}
             <input
               autoFocus
               value={title}
@@ -86,10 +90,10 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
           </label>
           <div className="flex justify-end gap-2">
             <button type="button" className={buttonStyles.secondary} onClick={onClose}>
-              Cancelar
+              {copy.cancel}
             </button>
             <button type="submit" disabled={busy} className={buttonStyles.primary}>
-              Salvar
+              {copy.save}
             </button>
           </div>
         </form>
@@ -104,9 +108,9 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
           }}
         >
           <label className={buttonStyles.label}>
-            Projeto
+            {copy.project}
             <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={buttonStyles.input}>
-              <option value="">Sem projeto</option>
+              <option value="">{copy.noProject}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -116,10 +120,10 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
           </label>
           <div className="flex justify-end gap-2">
             <button type="button" className={buttonStyles.secondary} onClick={onClose}>
-              Cancelar
+              {copy.cancel}
             </button>
             <button type="submit" disabled={busy} className={buttonStyles.primary}>
-              Mover
+              {copy.moveAction}
             </button>
           </div>
         </form>
@@ -127,10 +131,10 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
 
       {view === "delete" && (
         <div className="flex flex-col gap-4">
-          <p>Excluir “{track.title}”? Isso apaga o arquivo para sempre.</p>
+          <p>{fill(copy.deleteConfirm, { title: track.title })}</p>
           <div className="flex justify-end gap-2">
             <button type="button" className={buttonStyles.secondary} onClick={onClose}>
-              Cancelar
+              {copy.cancel}
             </button>
             <button
               type="button"
@@ -138,7 +142,7 @@ export function TrackMenu({ track, projects, onClose, onChange, onShare }: Track
               className={buttonStyles.danger}
               onClick={() => run(() => api(`/api/tracks/${track.id}`, { method: "DELETE" }))}
             >
-              Excluir
+              {copy.deleteAction}
             </button>
           </div>
         </div>

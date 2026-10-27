@@ -9,10 +9,9 @@ import { Modal } from "@/components/ui/Modal";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useToast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/client/api";
+import { fill } from "@/lib/i18n/fill";
 import { browserClient } from "@/lib/supabase/browser";
 import type { MeDTO } from "@/lib/types";
-
-const CONFIRM_WORD = "EXCLUIR";
 
 // Cada seção é uma linha: título e descrição à esquerda, o painel à direita (empilha no celular).
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
@@ -30,15 +29,18 @@ function Section({ title, description, children }: { title: string; description:
 export default function ContaPage() {
   const toast = useToast();
   const router = useRouter();
-  const { language } = useT().common;
+  const t = useT();
+  const { language } = t.common;
+  const copy = t.app.account;
+  const CONFIRM_WORD = copy.delete.word;
   const [me, setMe] = useState<MeDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api<MeDTO>("/api/me").then(setMe, (e) => toast(errorMessage(e)));
-  }, [toast]);
+    api<MeDTO>("/api/me").then(setMe, (e) => toast(errorMessage(e, t)));
+  }, [toast, t]);
 
   // Sai das telas logadas (o player para) e recarrega a sessão no servidor.
   function leave() {
@@ -58,17 +60,17 @@ export default function ContaPage() {
       await browserClient().auth.signOut();
       leave();
     } catch (e) {
-      toast(errorMessage(e));
+      toast(errorMessage(e, t));
       setBusy(false);
     }
   }
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col px-4 pt-6 md:px-[29px] md:pt-9">
-      <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">Conta</h1>
+      <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">{copy.title}</h1>
       <p className="mt-1 truncate text-sm text-muted">{me?.email ?? " "}</p>
 
-      <Section title="Espaço" description="Original e versão leve de cada demo entram na conta.">
+      <Section title={copy.space.title} description={copy.space.description}>
         <StorageBar />
       </Section>
 
@@ -76,30 +78,30 @@ export default function ContaPage() {
         <LanguageSwitch />
       </Section>
 
-      <Section title="Sessão" description="Sair deste aparelho. Suas demos continuam guardadas.">
+      <Section title={copy.session.title} description={copy.session.description}>
         <button type="button" className={buttonStyles.secondary} onClick={signOut}>
-          Sair
+          {copy.session.signOut}
         </button>
       </Section>
 
-      <Section title="Excluir conta" description="Apaga todas as suas demos, projetos e links para sempre.">
+      <Section title={copy.delete.title} description={copy.delete.description}>
         <button type="button" className={buttonStyles.danger} onClick={() => setDeleting(true)}>
-          Excluir minha conta
+          {copy.delete.action}
         </button>
       </Section>
 
       <Modal
         open={deleting}
-        title="Excluir conta"
+        title={copy.delete.title}
         onClose={() => {
           setDeleting(false);
           setConfirmText("");
         }}
       >
         <div className="flex flex-col gap-4">
-          <p>Todas as suas demos, projetos e links serão apagados. Isso não pode ser desfeito.</p>
+          <p>{copy.delete.warning}</p>
           <label className={buttonStyles.label}>
-            Digite {CONFIRM_WORD} para confirmar
+            {fill(copy.delete.type, { word: CONFIRM_WORD })}
             <input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
@@ -113,7 +115,7 @@ export default function ContaPage() {
             onClick={deleteAccount}
             className={`${buttonStyles.danger} disabled:opacity-40`}
           >
-            Excluir conta
+            {copy.delete.confirm}
           </button>
         </div>
       </Modal>

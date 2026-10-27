@@ -17,7 +17,8 @@ type Player = {
   isPlaying: boolean;
   currentTime: number;
   duration: number;
-  error: string | null;
+  // A faixa atual não pôde tocar (o MiniPlayer mostra o aviso na língua da tela).
+  error: boolean;
   playQueue: (tracks: PlayableTrack[], startIndex: number) => void;
   toggle: () => void;
   next: () => void;
@@ -33,7 +34,6 @@ export function usePlayer(): Player {
   return player;
 }
 
-const PLAY_ERROR = "Não foi possível tocar esta faixa.";
 
 type StartOptions = { auto: boolean; retryAt?: number };
 
@@ -44,7 +44,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   // Estado lido pelos eventos do <audio>, que não podem depender de closures antigas.
   const queueRef = useRef<PlayableTrack[]>([]);
@@ -60,7 +60,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const fail = useCallback(() => {
     const i = nextIndex(queueRef.current.length, indexRef.current);
     if (autoRef.current && i !== null) startRef.current(i, { auto: true });
-    else setError(PLAY_ERROR);
+    else setError(true);
   }, []);
 
   const start = useCallback(
@@ -74,7 +74,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       autoRef.current = opts.auto;
       if (!isRetry) retried.current = false;
       setIndex(i);
-      setError(null);
+      setError(false);
       if (!isRetry) {
         setCurrentTime(0);
         setDuration(track.durationSeconds ?? 0);
@@ -97,8 +97,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       el.src = url;
       // Falhas ao carregar o áudio chegam pelo evento "error"; aqui só importa o navegador bloquear o play.
       el.play().then(
-        () => setError(null),
-        (e: Error) => e.name === "NotAllowedError" && setError(PLAY_ERROR),
+        () => setError(false),
+        (e: Error) => e.name === "NotAllowedError" && setError(true),
       );
     },
     [fail],
@@ -131,7 +131,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     const el = audio.current;
     if (!el || !current) return;
-    if (el.paused) el.play().catch(() => setError(PLAY_ERROR));
+    if (el.paused) el.play().catch(() => setError(true));
     else el.pause();
   }, [current]);
 

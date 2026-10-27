@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "../i18n/LocaleProvider";
 import { isActive, NAV_ITEMS } from "./navItems";
 
 // Celular: três destinos na barra de baixo; o ativo fica na cor do texto, os outros mais apagados.
 export function BottomNav() {
   const pathname = usePathname();
+  const { nav } = useT().app;
   return (
     <nav
-      aria-label="Navegação principal"
+      aria-label={nav.main}
       className="fixed inset-x-0 bottom-0 z-30 flex border-t-2 border-border bg-ground pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {NAV_ITEMS.map((item) => {
@@ -24,7 +26,7 @@ export function BottomNav() {
             }`}
           >
             {item.icon}
-            {item.label}
+            {nav[item.key]}
           </Link>
         );
       })}

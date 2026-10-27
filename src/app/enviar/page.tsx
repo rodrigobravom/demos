@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
 import { buttonStyles } from "@/components/ui/buttonStyles";
+import { fill } from "@/lib/i18n/fill";
 import { ToastProvider } from "@/components/ui/Toast";
 import { useUploader } from "@/components/upload/useUploader";
 import { api, ApiError } from "@/lib/client/api";
@@ -12,6 +14,8 @@ import { formatBytes } from "@/lib/format";
 
 function SharedFilesUpload() {
   const router = useRouter();
+  const locale = useLocale();
+  const { received } = useT().app;
   const uploader = useUploader({ notify: false });
   const [files, setFiles] = useState<File[] | null>(null);
   const [errors, setErrors] = useState<Map<File, string>>(new Map());
@@ -46,13 +50,13 @@ function SharedFilesUpload() {
     setBusy(false);
   }
 
-  if (files === null) return <p className="text-muted">Carregando…</p>;
+  if (files === null) return <p className="text-muted">{received.loading}</p>;
   if (files.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <p>Nenhum arquivo recebido.</p>
+        <p>{received.none}</p>
         <Link href="/biblioteca" className={buttonStyles.secondary + " flex items-center"}>
-          Ir para a biblioteca
+          {received.goLibrary}
         </Link>
       </div>
     );
@@ -62,7 +66,7 @@ function SharedFilesUpload() {
     <div className="flex flex-col gap-4">
       {errors.size > 0 && (
         <p className="rounded-[var(--radius-card)] bg-negative-bg px-4 py-3 text-sm text-text">
-          Estes arquivos não foram enviados. Eles continuam guardados aqui para você tentar de novo.
+          {received.notSent}
         </p>
       )}
       <ul className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
@@ -70,18 +74,24 @@ function SharedFilesUpload() {
           <li key={i} className="flex flex-col gap-1 border-b border-rule px-4 py-3 last:border-b-0">
             <div className="flex items-center justify-between gap-3">
               <span className="truncate">{file.name}</span>
-              <span className="num shrink-0 text-sm text-muted">{formatBytes(file.size, "pt")}</span>
+              <span className="num shrink-0 text-sm text-muted">{formatBytes(file.size, locale)}</span>
             </div>
             {errors.get(file) && <p className="text-sm text-negative">{errors.get(file)}</p>}
           </li>
         ))}
       </ul>
       <button type="button" disabled={busy} onClick={send} className={buttonStyles.primary}>
-        {busy ? `Enviando…${sendingPct !== undefined ? ` ${sendingPct}%` : ""}` : errors.size > 0 ? "Tentar de novo" : "Enviar para a biblioteca"}
+        {busy
+          ? sendingPct !== undefined
+            ? fill(received.sendingPct, { pct: sendingPct })
+            : received.sending
+          : errors.size > 0
+            ? received.retry
+            : received.send}
       </button>
       {errors.size > 0 && (
         <Link href="/biblioteca" className="min-h-11 py-3 text-center text-sm text-muted">
-          Ir para a biblioteca
+          {received.goLibrary}
         </Link>
       )}
     </div>
@@ -89,10 +99,13 @@ function SharedFilesUpload() {
 }
 
 export default function EnviarPage() {
+  const { received } = useT().app;
   return (
     <ToastProvider>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-10">
-        <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">Recebido</h1>
+        <h1 className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">
+          {received.title}
+        </h1>
         <SharedFilesUpload />
       </main>
     </ToastProvider>

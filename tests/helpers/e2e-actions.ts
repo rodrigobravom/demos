@@ -11,7 +11,7 @@ export async function expectNoHorizontalScroll(page: Page) {
 
 export async function chooseFile(page: Page, file: string) {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "+ Enviar" }).click();
+  await page.getByRole("button", { name: /^\+ (Enviar|Upload)$/ }).click();
   await (await chooser).setFiles(file);
 }
 

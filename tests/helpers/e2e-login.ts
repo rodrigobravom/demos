@@ -29,8 +29,8 @@ export function newTestEmail(): string {
 export async function loginViaMagicLink(page: Page, email = newTestEmail(), next?: string): Promise<string> {
   await page.goto(next ? `/entrar?next=${encodeURIComponent(next)}` : "/entrar");
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Receber link de acesso" }).click();
-  await expect(page.getByText(`Enviamos um link para ${email}`)).toBeVisible();
+  await page.getByRole("button", { name: /^(Receber link de acesso|Get sign-in link)$/ }).click();
+  await expect(page.getByText(new RegExp(`(Enviamos um link para|We sent a link to) ${email.replace(/[.+]/g, "\\$&")}`))).toBeVisible();
   await page.goto(await latestMagicLink(email));
   return email;
 }

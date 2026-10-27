@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useT } from "../i18n/LocaleProvider";
 import { buttonStyles } from "../ui/buttonStyles";
 
 export const AUDIO_ACCEPT = ".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.opus,audio/*";
@@ -9,10 +10,11 @@ type UploadButtonProps = { onFiles: (files: File[]) => void; variant?: "primary"
 
 export function UploadButton({ onFiles, variant = "primary" }: UploadButtonProps) {
   const input = useRef<HTMLInputElement>(null);
+  const { upload } = useT().app;
   return (
     <>
       <button type="button" onClick={() => input.current?.click()} className={buttonStyles[variant]}>
-        + Enviar
+        {upload.button}
       </button>
       <input
         ref={input}

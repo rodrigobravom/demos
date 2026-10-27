@@ -2,9 +2,11 @@
 
 import { useRef } from "react";
 import { formatDuration } from "@/lib/format";
-import { MESSAGES } from "@/lib/messages";
+import { fill } from "@/lib/i18n/fill";
+import { htmlLang } from "@/lib/i18n/locale";
 import type { TrackDTO } from "@/lib/types";
 import { AlbumCover } from "../AlbumCover";
+import { useLocale, useT } from "../i18n/LocaleProvider";
 import { AUDIO_ACCEPT } from "../upload/UploadButton";
 
 type TrackRowProps = {
@@ -24,28 +26,29 @@ type TrackRowProps = {
 const pill = "inline-flex h-6 flex-none items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap";
 
 function Status({ track, progress, onRetry }: { track: TrackDTO; progress?: number; onRetry: () => void }) {
+  const { tracks: copy } = useT().app;
   const retry = (
     <button type="button" onClick={onRetry} className="min-h-11 px-2 text-sm font-medium text-text md:min-h-8">
-      Tentar de novo
+      {copy.retry}
     </button>
   );
-  if (progress !== undefined) return <span className={`${pill} num bg-raised text-text`}>Enviando {progress}%</span>;
+  if (progress !== undefined) return <span className={`${pill} num bg-raised text-text`}>{fill(copy.uploading, { pct: progress })}</span>;
   if (track.status === "uploading") {
     return (
       <span className="flex items-center gap-1">
-        <span className={`${pill} bg-negative-bg text-negative`}>{MESSAGES.uploadInterrupted}</span>
+        <span className={`${pill} bg-negative-bg text-negative`}>{copy.interrupted}</span>
         {retry}
       </span>
     );
   }
-  if (track.status === "processing") return <span className={`${pill} bg-raised text-muted`}>Processando…</span>;
+  if (track.status === "processing") return <span className={`${pill} bg-raised text-muted`}>{copy.processing}</span>;
   if (track.status === "failed") {
     if (track.failureReason === "invalid_audio") {
-      return <span className={`${pill} bg-negative-bg text-negative`}>{MESSAGES.invalidAudio}</span>;
+      return <span className={`${pill} bg-negative-bg text-negative`}>{copy.invalidAudio}</span>;
     }
     return (
       <span className="flex items-center gap-1">
-        <span className={`${pill} bg-negative-bg text-negative`}>{MESSAGES.processingFailed}</span>
+        <span className={`${pill} bg-negative-bg text-negative`}>{copy.failed}</span>
         {retry}
       </span>
     );
@@ -68,7 +71,9 @@ export function TrackRow(props: TrackRowProps) {
   const { track, number, projectName, projectCoverSeed, progress, onMenu, onRetryUpload, onRetryProcessing, onPlay, isCurrent, reorder } =
     props;
   const fileInput = useRef<HTMLInputElement>(null);
-  const date = new Date(track.createdAt).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
+  const locale = useLocale();
+  const { tracks: copy } = useT().app;
+  const date = new Date(track.createdAt).toLocaleDateString(htmlLang(locale), { day: "numeric", month: "short" });
   const status = <Status track={track} progress={progress} onRetry={() => (track.status === "uploading" ? fileInput.current?.click() : onRetryProcessing())} />;
   const hasStatus = progress !== undefined || track.status !== "ready";
   const duration = track.durationSeconds !== null ? formatDuration(track.durationSeconds) : "–";
@@ -89,7 +94,7 @@ export function TrackRow(props: TrackRowProps) {
         type="button"
         onClick={onPlay}
         disabled={!onPlay}
-        aria-label={`Tocar ${track.title}`}
+        aria-label={fill(copy.play, { title: track.title })}
         className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center gap-0.5 text-left disabled:cursor-default"
       >
         <span className="flex w-full min-w-0 items-center gap-2">
@@ -113,7 +118,7 @@ export function TrackRow(props: TrackRowProps) {
         <div className="flex shrink-0">
           <button
             type="button"
-            aria-label="Mover para cima"
+            aria-label={copy.up}
             disabled={!reorder.onUp}
             onClick={reorder.onUp}
             className="size-11 rounded-full text-muted hover:bg-raised disabled:opacity-30 md:size-9"
@@ -122,7 +127,7 @@ export function TrackRow(props: TrackRowProps) {
           </button>
           <button
             type="button"
-            aria-label="Mover para baixo"
+            aria-label={copy.down}
             disabled={!reorder.onDown}
             onClick={reorder.onDown}
             className="size-11 rounded-full text-muted hover:bg-raised disabled:opacity-30 md:size-9"
@@ -134,7 +139,7 @@ export function TrackRow(props: TrackRowProps) {
 
       <button
         type="button"
-        aria-label="Mais opções"
+        aria-label={copy.more}
         onClick={onMenu}
         className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-text md:size-9"
       >
