@@ -1,8 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { getT } from "@/lib/i18n/server";
 
-export const alt = "MyDemos: guarde e mande suas demos";
+// O texto alternativo é um só (o arquivo o exporta fixo); a frase da imagem segue a língua do pedido.
+export const alt = "MyDemos";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -10,14 +12,15 @@ const unbounded = await readFile(join(process.cwd(), "src/assets/fonts/Unbounded
 const onest = await readFile(join(process.cwd(), "src/assets/fonts/Onest-Medium.woff"));
 
 // Prévia de links (WhatsApp, redes sociais): o gravador à direita, cortado pela borda, e o nome à esquerda.
-export default function Image() {
+export default async function Image() {
+  const { common } = await getT();
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#141414", color: "#e9e5dd", position: "relative" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 28, padding: "0 72px", width: 720 }}>
           <div style={{ fontFamily: "Unbounded", fontSize: 92, letterSpacing: -3, lineHeight: 1 }}>MYDEMOS</div>
           <div style={{ fontFamily: "Onest", fontSize: 38, lineHeight: 1.3, color: "#e9e5dd" }}>
-            Guarde suas demos, organize em álbuns e mande um link para quem precisa ouvir.
+            {common.meta.image}
           </div>
         </div>
         <svg

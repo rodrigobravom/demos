@@ -17,6 +17,13 @@ test("manifest instalável com share_target e ícones PNG", async ({ request }) 
   expect(icon.headers()["content-type"]).toBe("image/png");
 });
 
+test("manifesto na língua de quem pede", async ({ request }) => {
+  const manifest = async (country: string) =>
+    (await request.get("/manifest.webmanifest", { headers: { "x-vercel-ip-country": country } })).json();
+  expect(await manifest("US")).toMatchObject({ lang: "en", description: getDictionary("en").common.meta.description });
+  expect(await manifest("BR")).toMatchObject({ lang: "pt-BR", description: getDictionary("pt").common.meta.description });
+});
+
 test("áudio recebido pelo Compartilhar do Android vai para a biblioteca", async ({ page }) => {
   test.setTimeout(120_000);
   await loginViaMagicLink(page);

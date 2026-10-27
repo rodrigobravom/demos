@@ -9,6 +9,8 @@ import { MiniPlayer } from "@/components/player/MiniPlayer";
 import { PlayerProvider, usePlayer, type PlayableTrack } from "@/components/player/PlayerProvider";
 import { api } from "@/lib/client/api";
 import { formatDuration } from "@/lib/format";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { count, fill } from "@/lib/i18n/fill";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 
 type SharedTrack = { id: string; title: string; durationSeconds: number | null };
@@ -21,13 +23,12 @@ type SharedViewProps = {
   tracks: SharedTrack[];
 };
 
-function summary(kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
+function summary(text: Dictionary["share"], kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
   const total = tracks.reduce((sum, t) => sum + (t.durationSeconds ?? 0), 0);
-  if (kind === "track") return total > 0 ? `Demo de ${formatDuration(total)}, compartilhada pelo MyDemos.` : "Demo compartilhada pelo MyDemos.";
-  const count = tracks.length === 1 ? "1 faixa" : `${tracks.length} faixas`;
-  return total > 0
-    ? `Projeto com ${count}, ${formatDuration(total)} no total, compartilhado pelo MyDemos.`
-    : `Projeto com ${count}, compartilhado pelo MyDemos.`;
+  const duration = formatDuration(total);
+  if (kind === "track") return total > 0 ? fill(text.summary.track, { duration }) : text.summary.trackBare;
+  const n = count(text.tracks, tracks.length);
+  return total > 0 ? fill(text.summary.project, { count: n, total: duration }) : fill(text.summary.projectBare, { count: n });
 }
 
 function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewProps) {
@@ -42,7 +43,7 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-44 md:px-8 md:pt-8">
       <div className="flex items-center justify-between gap-4">
-        <Link href="/" aria-label="MyDemos, página inicial" className="inline-flex min-h-11 items-center">
+        <Link href="/" aria-label={text.home} className="inline-flex min-h-11 items-center">
           <Wordmark size={22} />
         </Link>
         <LanguageSwitch />
@@ -52,20 +53,20 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
         <AlbumCover name={cover.name} seed={cover.seed} className="w-full max-w-[420px]" />
         <div className="flex flex-col items-start gap-5">
           <h1 className="font-display text-[clamp(30px,5vw,64px)] leading-[1.02] tracking-[-0.035em] break-words uppercase">{title}</h1>
-          <p className="num max-w-[44ch] text-lg leading-relaxed text-muted">{summary(kind, tracks)}</p>
+          <p className="num max-w-[44ch] text-lg leading-relaxed text-muted">{summary(text, kind, tracks)}</p>
           {kind === "project" && tracks.length > 1 && (
             <button
               type="button"
               onClick={() => player.playQueue(playable, 0)}
               className={buttonStyles.cta}
             >
-              Tocar tudo
+              {text.playAll}
             </button>
           )}
         </div>
       </header>
 
-      <section aria-label="Faixas" className="mt-12 md:mt-16">
+      <section aria-label={text.list} className="mt-12 md:mt-16">
         {tracks.length === 0 ? (
           <p className="rounded-[var(--radius-card)] bg-surface px-4 py-10 text-center text-base text-muted">
             {text.emptyProject}
@@ -79,7 +80,7 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
                   <span className="num w-5 shrink-0 text-right text-sm text-faint">{i + 1}</span>
                   <button
                     type="button"
-                    aria-label={`Tocar ${t.title}`}
+                    aria-label={fill(text.play, { title: t.title })}
                     onClick={() => player.playQueue(playable, i)}
                     className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
                   >
@@ -98,7 +99,7 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
                       href={`/api/s/${token}/download/${t.id}`}
                       className={`${buttonStyles.secondary} shrink-0 px-4`}
                     >
-                      Baixar
+                      {text.download}
                     </a>
                   )}
                 </li>
@@ -109,9 +110,9 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
       </section>
 
       <footer className="mt-16 flex flex-col gap-2 text-base text-muted">
-        <p>Guarde e compartilhe suas próprias demos.</p>
+        <p>{text.pitch}</p>
         <Link href="/" className="flex min-h-11 items-center self-start font-medium text-text underline underline-offset-4">
-          Conhecer o MyDemos
+          {text.meet}
         </Link>
       </footer>
     </main>

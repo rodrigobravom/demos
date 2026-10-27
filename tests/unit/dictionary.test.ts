@@ -10,17 +10,22 @@ function shape(value: unknown): unknown {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]));
   return typeof value;
 }
-function strings(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+function strings(value: unknown, path = ""): [string, string][] {
+  if (typeof value === "string") return [[path, value]];
+  if (value && typeof value === "object")
+    return Object.entries(value).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k));
   return [];
 }
+// A nota "o português prevalece" só existe na tradução; em português ela fica vazia e não aparece.
+const MAY_BE_EMPTY = { pt: ["legal.ptPrevails"], en: [] as string[] };
 
 test("as duas línguas têm as mesmas chaves, na mesma forma", () =>
   expect(shape(getDictionary("en"))).toEqual(shape(getDictionary("pt"))));
 
 test("nenhum texto vazio", () => {
-  for (const locale of LOCALES) for (const s of strings(getDictionary(locale))) expect(s.trim(), locale).not.toBe("");
+  for (const locale of LOCALES)
+    for (const [path, s] of strings(getDictionary(locale)))
+      if (!MAY_BE_EMPTY[locale].includes(path)) expect(s.trim(), `${locale} ${path}`).not.toBe("");
 });
 
 test("os dicionários são só dados (passam do servidor para o navegador)", () => {
@@ -34,4 +39,9 @@ test("fill preenche as variáveis", () =>
 test("count escolhe a forma pelo número", () => {
   const tracks = { one: "1 faixa", other: "{n} faixas" };
   expect([count(tracks, 1), count(tracks, 0), count(tracks, 4)]).toEqual(["1 faixa", "0 faixas", "4 faixas"]);
+});
+
+test("só a tradução avisa que o português prevalece", () => {
+  expect(getDictionary("pt").legal.ptPrevails).toBe("");
+  expect(getDictionary("en").legal.ptPrevails).toBe("If the two versions differ, the Portuguese version prevails.");
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { getT } from "@/lib/i18n/server";
 import { getSharedItem } from "@/lib/share/server";
 import { SharedView } from "./SharedView";
 
@@ -9,20 +10,18 @@ type Props = { params: Promise<{ token: string }> };
 // Metadados e página leem o mesmo link uma vez só por requisição.
 const loadShared = cache(getSharedItem);
 
-const DESCRIPTION = "Demo compartilhada no MyDemos";
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
-  const item = await loadShared(token);
+  const [item, { share }] = await Promise.all([loadShared(token), getT()]);
   return {
     title: item ? `${item.title} — MyDemos` : "MyDemos",
-    description: DESCRIPTION,
+    description: share.metaDescription,
     robots: { index: false, follow: false },
     // Definir openGraph aqui substitui o da raiz, então a imagem padrão é repetida.
     openGraph: item
       ? {
           title: item.title,
-          description: DESCRIPTION,
+          description: share.metaDescription,
           siteName: "MyDemos",
           images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
         }
