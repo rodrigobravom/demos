@@ -31,6 +31,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
   const player = usePlayer();
   const playable: PlayableTrack[] = tracks.map((t) => ({
     ...t,
+    subtitle: kind === "project" ? title : undefined,
     getUrl: () => api<{ url: string }>(`/api/s/${token}/play/${t.id}`).then((r) => r.url),
   }));
 

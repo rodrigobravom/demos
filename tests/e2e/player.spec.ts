@@ -13,6 +13,8 @@ test("o player continua tocando ao trocar de página", async ({ page }) => {
   const player = page.getByRole("region", { name: "Player" });
   await expect(player.getByText("long")).toBeVisible();
   await expect.poll(() => isPlaying(page)).toBe(true);
+  await expect(player).toHaveCSS("background-color", "rgb(217, 212, 203)");
+  await expect(player.getByRole("button", { name: "Pausar" })).toHaveCSS("background-color", "rgb(242, 179, 61)");
 
   await page.getByRole("link", { name: "Projetos" }).click();
   await expect(page).toHaveURL(/\/projetos$/);

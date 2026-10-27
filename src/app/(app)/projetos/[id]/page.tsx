@@ -130,7 +130,10 @@ export default function ProjetoPage() {
           onRetryUpload={uploader.retryUpload}
           onPlay={(i) => {
             const { items, start } = playableQueue(tracks, i);
-            player.playQueue(items.map(ownerPlayable), start);
+            player.playQueue(
+              items.map((t) => ownerPlayable(t, project?.name)),
+              start,
+            );
           }}
           currentTrackId={player.current?.id}
           onShare={(t) => setSharing({ target: { trackId: t.id }, title: t.title })}

@@ -6,6 +6,8 @@ import { nextIndex, prevIndex } from "./queue";
 export type PlayableTrack = {
   id: string;
   title: string;
+  // Linha de cima da "tela" do player: o projeto da faixa (ou o álbum no link compartilhado).
+  subtitle?: string;
   durationSeconds: number | null;
   getUrl: () => Promise<string>;
 };

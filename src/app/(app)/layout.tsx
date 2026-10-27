@@ -13,7 +13,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <PlayerProvider>
         <div className="flex flex-1">
           <Sidebar />
-          <div className="min-w-0 flex-1 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-28">
+          <div className="min-w-0 flex-1 pb-[calc(10.5rem+env(safe-area-inset-bottom))] md:pb-32">
             <TopBar />
             {children}
           </div>

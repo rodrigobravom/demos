@@ -56,7 +56,11 @@ export default function BibliotecaPage() {
           onRetryUpload={uploader.retryUpload}
           onPlay={(i) => {
             const { items, start } = playableQueue(tracks, i);
-            player.playQueue(items.map(ownerPlayable), start);
+            const names = new Map(projects.map((p) => [p.id, p.name]));
+            player.playQueue(
+              items.map((t) => ownerPlayable(t, t.projectId ? names.get(t.projectId) : undefined)),
+              start,
+            );
           }}
           currentTrackId={player.current?.id}
           onShare={(t) => setSharing({ target: { trackId: t.id }, title: t.title })}
