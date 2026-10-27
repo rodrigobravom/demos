@@ -1,6 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
 import { getDictionary } from "../../src/lib/i18n/dictionary";
-import { MESSAGES } from "../../src/lib/messages";
 import { expectNoHorizontalScroll } from "../helpers/e2e-actions";
 
 const LANDING = getDictionary("pt").landing;
@@ -114,9 +113,9 @@ test.describe("computador", () => {
     const phone = page.locator('[data-part="live-phone"]');
     await scrollScene(page, "scene-link", 0.75);
     await expect(phone.getByText("Baixar", { exact: true })).toBeVisible();
-    await expect(phone.getByText(MESSAGES.linkUnavailable)).toBeHidden();
+    await expect(phone.getByText(getDictionary("pt").share.linkUnavailable)).toBeHidden();
     await scrollScene(page, "scene-link", 1);
-    await expect(phone.getByText(MESSAGES.linkUnavailable)).toBeVisible();
+    await expect(phone.getByText(getDictionary("pt").share.linkUnavailable)).toBeVisible();
   });
 
   test("a abertura se mexe: carretéis giram e a tela troca de demo", async ({ page }) => {

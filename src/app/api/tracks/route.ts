@@ -1,8 +1,10 @@
+import { requestText } from "@/lib/i18n/request";
 import { apiError, json } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
 
 export async function GET(req: Request) {
+  const { t } = requestText(req);
   const auth = await requireUser(req);
   if (auth instanceof Response) return auth;
 
@@ -17,6 +19,6 @@ export async function GET(req: Request) {
   else query = query.order("created_at", { ascending: false });
 
   const { data, error } = await query;
-  if (error) return apiError(500, "internal_error", "Não foi possível carregar as faixas.");
+  if (error) return apiError(500, "internal_error", t.loadTracksFailed);
   return json({ tracks: (data as TrackRow[]).map(toTrackDTO) });
 }

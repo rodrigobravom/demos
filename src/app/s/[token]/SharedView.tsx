@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { AlbumCover } from "@/components/AlbumCover";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { useT } from "@/components/i18n/LocaleProvider";
 import { Wordmark } from "@/components/Mark";
 import { MiniPlayer } from "@/components/player/MiniPlayer";
 import { PlayerProvider, usePlayer, type PlayableTrack } from "@/components/player/PlayerProvider";
 import { api } from "@/lib/client/api";
 import { formatDuration } from "@/lib/format";
-import { MESSAGES } from "@/lib/messages";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 
 type SharedTrack = { id: string; title: string; durationSeconds: number | null };
@@ -31,6 +31,7 @@ function summary(kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
 }
 
 function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewProps) {
+  const text = useT().share;
   const player = usePlayer();
   const playable: PlayableTrack[] = tracks.map((t) => ({
     ...t,
@@ -67,7 +68,7 @@ function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewP
       <section aria-label="Faixas" className="mt-12 md:mt-16">
         {tracks.length === 0 ? (
           <p className="rounded-[var(--radius-card)] bg-surface px-4 py-10 text-center text-base text-muted">
-            {MESSAGES.emptyProject}
+            {text.emptyProject}
           </p>
         ) : (
           <ol className="overflow-hidden rounded-[var(--radius-card)] bg-surface">

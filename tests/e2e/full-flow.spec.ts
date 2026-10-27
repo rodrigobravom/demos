@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { MESSAGES } from "../../src/lib/messages";
+import { getDictionary } from "../../src/lib/i18n/dictionary";
 import { expectNoHorizontalScroll, openMenu, uploadReady } from "../helpers/e2e-actions";
 import { loginViaMagicLink } from "../helpers/e2e-login";
 
@@ -51,5 +51,5 @@ test("fluxo completo: entrar, enviar, tocar, compartilhar, baixar e desativar", 
 
   await dialog.getByLabel("Link ativo").uncheck();
   await expect.poll(async () => (await anon.reload())?.status()).toBe(404);
-  await expect(anon.getByText(MESSAGES.linkUnavailable)).toBeVisible();
+  await expect(anon.getByText(getDictionary("pt").share.linkUnavailable)).toBeVisible();
 });

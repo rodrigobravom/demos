@@ -1,9 +1,11 @@
+import { requestText } from "@/lib/i18n/request";
 import { deleteAccount } from "@/lib/account";
 import { apiError, json } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import type { MeDTO } from "@/lib/types";
 
 export async function GET(req: Request) {
+  const { t } = requestText(req);
   const auth = await requireUser(req);
   if (auth instanceof Response) return auth;
   const { user, supabase } = auth;
@@ -12,7 +14,7 @@ export async function GET(req: Request) {
     supabase.from("profiles").select("display_name, storage_limit_bytes").single(),
     supabase.rpc("storage_used"),
   ]);
-  if (profile.error || used.error) return apiError(500, "internal_error", "Erro ao carregar a conta.");
+  if (profile.error || used.error) return apiError(500, "internal_error", t.loadAccountFailed);
 
   const me: MeDTO = {
     id: user.id,

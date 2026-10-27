@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MESSAGES } from "../../src/lib/messages";
+import { getDictionary } from "../../src/lib/i18n/dictionary";
 import { openMenu, uploadReady } from "../helpers/e2e-actions";
 import { loginViaMagicLink } from "../helpers/e2e-login";
 
@@ -53,7 +53,7 @@ test("compartilhar faixa: tocar sem login, download opcional e desativar", async
   await toggle(page, "Link ativo", false);
   const response = await anon.reload();
   expect(response?.status()).toBe(404);
-  await expect(anon.getByText(MESSAGES.linkUnavailable)).toBeVisible();
+  await expect(anon.getByText(getDictionary("pt").share.linkUnavailable)).toBeVisible();
 });
 
 test("projeto compartilhado sem faixas prontas mostra aviso, sem player", async ({ page, browser }) => {
@@ -69,7 +69,7 @@ test("projeto compartilhado sem faixas prontas mostra aviso, sem player", async 
   const anon = await (await browser.newContext()).newPage();
   await anon.goto(link);
   await expect(anon.getByRole("heading", { name: "Vazio" })).toBeVisible();
-  await expect(anon.getByText(MESSAGES.emptyProject)).toBeVisible();
+  await expect(anon.getByText(getDictionary("pt").share.emptyProject)).toBeVisible();
   await expect(anon.getByRole("button", { name: /^Tocar/ })).toHaveCount(0);
   await expect(anon.getByText(/compartilhado pelo MyDemos/)).toBeVisible();
   await expect(anon.getByRole("link", { name: "Conhecer o MyDemos" })).toHaveAttribute("href", "/");

@@ -1,7 +1,8 @@
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { requestText } from "@/lib/i18n/request";
 import { apiError, json } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { UPLOAD_URL_TTL } from "@/lib/config";
-import { MESSAGES } from "@/lib/messages";
 import { headObject, presignPut, storageKeys } from "@/lib/storage/r2";
 import { adminClient } from "@/lib/supabase/admin";
 import { toTrackDTO, type TrackRow } from "@/lib/tracks/dto";
@@ -11,17 +12,18 @@ import { getOwnTrack, uploadContentType } from "@/lib/tracks/store";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-const notRetryable = () => apiError(409, "not_retryable", "Esta faixa não pode ser reenviada.");
+const notRetryable = (t: Dictionary["api"]) => apiError(409, "not_retryable", t.notRetryable);
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { t } = requestText(req);
   const auth = await requireUser(req);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
   const track = await getOwnTrack(auth.supabase, id);
-  if (!track) return apiError(404, "not_found", MESSAGES.notFound);
-  if (track.status === "ready" || track.status === "processing") return notRetryable();
-  if (track.status === "failed" && track.failure_reason === "invalid_audio") return notRetryable();
+  if (!track) return apiError(404, "not_found", t.notFound);
+  if (track.status === "ready" || track.status === "processing") return notRetryable(t);
+  if (track.status === "failed" && track.failure_reason === "invalid_audio") return notRetryable(t);
 
   const admin = adminClient();
   const original = await headObject(track.original_key);
@@ -45,7 +47,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .eq("status", "failed")
     .select()
     .maybeSingle();
-  if (!updated) return notRetryable();
+  if (!updated) return notRetryable(t);
 
   scheduleProcessing(track.id);
   return json({ track: toTrackDTO(updated as TrackRow) });

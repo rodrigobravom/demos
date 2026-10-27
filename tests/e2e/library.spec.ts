@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { MESSAGES } from "../../src/lib/messages";
+import { getDictionary } from "../../src/lib/i18n/dictionary";
 import { chooseFile, expectNoHorizontalScroll, openMenu } from "../helpers/e2e-actions";
 import { loginViaMagicLink } from "../helpers/e2e-login";
 
@@ -55,7 +55,7 @@ test("enviar, renomear, mover para projeto e excluir", async ({ page }) => {
 test("arquivo que não é áudio mostra o erro e não cria faixa", async ({ page }) => {
   await loginViaMagicLink(page);
   await chooseFile(page, "tests/fixtures/doc.pdf");
-  await expect(page.getByText(MESSAGES.unsupported_format)).toBeVisible();
+  await expect(page.getByText(getDictionary("pt").app.upload.errors.unsupported_format)).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(0);
 });
 

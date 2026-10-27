@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { MESSAGES } from "../../src/lib/messages";
+import { getDictionary } from "../../src/lib/i18n/dictionary";
 import { loginViaMagicLink } from "../helpers/e2e-login";
 
 test("manifest instalável com share_target e ícones PNG", async ({ request }) => {
@@ -84,7 +84,7 @@ test("se um arquivo recebido falha, /enviar mantém esse arquivo e mostra o moti
 
   await page.goto("/enviar");
   await page.getByRole("button", { name: "Enviar para a biblioteca" }).click();
-  await expect(page.getByText(MESSAGES.unsupported_format).first()).toBeVisible();
+  await expect(page.getByText(getDictionary("pt").app.upload.errors.unsupported_format).first()).toBeVisible();
   await expect(page).toHaveURL(/\/enviar$/);
   await expect(page.getByText("nota.txt")).toBeVisible();
   await expect(page.getByText("tone.wav")).toHaveCount(0);
