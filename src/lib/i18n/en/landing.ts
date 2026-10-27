@@ -39,7 +39,7 @@ export const landing: Dictionary["landing"] = {
       },
       {
         name: "Listen",
-        clause: ["Next, listen", "wherever you are"],
+        clause: ["Next, listen", "anywhere"],
         detail: "Every track gets a light MP3 version that starts fast on your phone, one after another.",
         screen: { top: "First EP", title: "Scratch vocal", progress: 0.42, left: "1:21", right: "3:12" },
         lit: "play",
@@ -92,7 +92,7 @@ export const landing: Dictionary["landing"] = {
     specimens: { file: "New chorus.wav", size: "48.2 MB", used: "412 MB used" },
   },
   closing: {
-    title: ["Start with your", "first demo"],
+    title: ["Upload your", "first demo"],
     sentence: "Sign in with Google or your email. Free, with 2 GB for your demos.",
     action: "Start free",
     screen: { top: "First EP", title: "Scratch vocal" },

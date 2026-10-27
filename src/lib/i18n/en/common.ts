@@ -7,6 +7,7 @@ export const common: Dictionary["common"] = {
       "Keep your demos, organize them into albums, listen on your phone and send a link to whoever needs to hear them.",
     image: "Keep your demos in albums and send a link to whoever needs to hear them.",
   },
+  cover: "{name} cover",
   errors: { offline: "No connection", generic: "Something went wrong. Try again." },
   language: {
     label: "Language",

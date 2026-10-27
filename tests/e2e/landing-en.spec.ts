@@ -42,12 +42,21 @@ test("visita dos Estados Unidos vê a página inicial em inglês", async ({ page
   await expect(page.getByRole("button", { name: en.covers.another })).toBeVisible();
 });
 
-for (const width of [360, 390, 768, 1440, 1920])
+// As cenas mudam a coluna dos títulos durante a rolagem: mede de cima a baixo e guarda o pior caso de cada título.
+for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]])
   test(`títulos em inglês em no máximo duas linhas em ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    for (const { text, lines } of await titleLines(page)) expect(lines, text).toBeLessThanOrEqual(2);
+    const worst = new Map<string, number>();
+    const total = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < total; y += 300) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.waitForTimeout(50);
+      for (const { text, lines } of await titleLines(page)) worst.set(text, Math.max(worst.get(text) ?? 0, lines));
+    }
+    for (const [text, lines] of worst) expect(lines, text).toBeLessThanOrEqual(2);
     await expectNoHorizontalScroll(page);
   });
 

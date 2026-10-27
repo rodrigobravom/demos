@@ -10,7 +10,8 @@ export default defineConfig({
   timeout: 60_000,
   workers: 1,
   use: {
-    baseURL: "http://localhost:3000",
+    // O portão final roda alguns testes contra o build de produção (porta 3100).
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
     // O ambiente de teste fala português (Accept-Language pt-BR); os testes em inglês mandam o país do IP.
     locale: "pt-BR",
   },
