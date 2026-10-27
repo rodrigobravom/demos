@@ -58,7 +58,7 @@ export default function ProjetosPage() {
         {projects?.map((p) => (
           <li key={p.id}>
             <Link href={`/projetos/${p.id}`} className="group flex flex-col gap-2">
-              <AlbumCover name={p.name} className="transition-transform duration-150 group-hover:scale-[1.02]" />
+              <AlbumCover name={p.name} seed={p.coverSeed} className="transition-transform duration-150 group-hover:scale-[1.02]" />
               <span className="flex flex-col">
                 <span className="truncate text-sm font-medium">{p.name}</span>
                 <span className="num text-xs text-faint">{p.trackCount === 1 ? "1 faixa" : `${p.trackCount} faixas`}</span>

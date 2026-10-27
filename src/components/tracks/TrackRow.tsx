@@ -11,6 +11,7 @@ type TrackRowProps = {
   track: TrackDTO;
   number?: number;
   projectName?: string;
+  projectCoverSeed?: number | null;
   progress?: number;
   onMenu: () => void;
   onRetryUpload: (file: File) => void;
@@ -64,7 +65,7 @@ function PlayingMark() {
 }
 
 export function TrackRow(props: TrackRowProps) {
-  const { track, number, projectName, progress, onMenu, onRetryUpload, onRetryProcessing, onPlay, isCurrent, reorder } =
+  const { track, number, projectName, projectCoverSeed, progress, onMenu, onRetryUpload, onRetryProcessing, onPlay, isCurrent, reorder } =
     props;
   const fileInput = useRef<HTMLInputElement>(null);
   const date = new Date(track.createdAt).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
@@ -80,7 +81,7 @@ export function TrackRow(props: TrackRowProps) {
       {/* Na biblioteca, a capa pequena do projeto diz de que álbum é a faixa; sem projeto, um quadrado neutro. */}
       {number === undefined &&
         (projectName ? (
-          <AlbumCover name={projectName} showName={false} className="w-10 shrink-0" />
+          <AlbumCover name={projectName} seed={projectCoverSeed} showName={false} className="w-10 shrink-0" />
         ) : (
           <span aria-hidden className="size-10 shrink-0 rounded-[var(--radius-art)] bg-raised" />
         ))}

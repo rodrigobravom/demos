@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ownerPlayable } from "@/components/player/playable";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { playableQueue } from "@/components/player/queue";
@@ -16,6 +16,7 @@ import { useToast } from "@/components/ui/Toast";
 import { UploadButton } from "@/components/upload/UploadButton";
 import { useUploader } from "@/components/upload/useUploader";
 import { api, errorMessage } from "@/lib/client/api";
+import { randomCoverSeed } from "@/lib/cover";
 import { formatDuration } from "@/lib/format";
 import type { TrackDTO } from "@/lib/types";
 
@@ -40,6 +41,33 @@ export default function ProjetoPage() {
   const project = projects.find((p) => p.id === id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [name, setName] = useState("");
+  // A arte na tela depois de "Outra arte" (undefined = a salva). Salvar é um pedido por vez: quando um volta e a
+  // pessoa já sorteou outra, manda a nova. Assim a última arte que apareceu é sempre a que fica salva.
+  const [shownSeed, setShownSeed] = useState<number | null | undefined>(undefined);
+  const wantedSeed = useRef<number | null>(null);
+  const savingSeed = useRef(false);
+  const coverSeed = shownSeed !== undefined ? shownSeed : (project?.coverSeed ?? null);
+
+  async function anotherArt() {
+    const seed = randomCoverSeed();
+    setShownSeed(seed);
+    wantedSeed.current = seed;
+    if (savingSeed.current) return;
+    savingSeed.current = true;
+    try {
+      let sent: number | null;
+      do {
+        sent = wantedSeed.current;
+        await api(`/api/projects/${id}`, { method: "PATCH", json: { coverSeed: sent } });
+      } while (wantedSeed.current !== sent);
+      reload();
+    } catch (error) {
+      setShownSeed(undefined);
+      toast(errorMessage(error));
+    } finally {
+      savingSeed.current = false;
+    }
+  }
 
   async function reorder(trackIds: string[]) {
     try {
@@ -87,7 +115,14 @@ export default function ProjetoPage() {
         ← Projetos
       </Link>
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end">
-        {project && <AlbumCover name={project.name} className="w-36 sm:w-44" />}
+        {project && (
+          <div className="flex shrink-0 flex-col items-start gap-3">
+            <AlbumCover name={project.name} seed={coverSeed} className="w-36 sm:w-44" />
+            <button type="button" className={buttonStyles.secondary} onClick={anotherArt}>
+              Outra arte
+            </button>
+          </div>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="min-w-0">
             <h1 className="truncate font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">{project?.name ?? ""}</h1>

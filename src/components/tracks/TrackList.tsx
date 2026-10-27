@@ -26,7 +26,7 @@ export function TrackList(props: TrackListProps) {
   const { tracks, projects, progress, emptyText, showProject, onChange, onRetryUpload, onReorder } = props;
   const toast = useToast();
   const [menuFor, setMenuFor] = useState<TrackDTO | null>(null);
-  const projectNames = new Map(projects.map((p) => [p.id, p.name]));
+  const projectsById = new Map(projects.map((p) => [p.id, p]));
 
   if (tracks.length === 0) {
     return <p className="rounded-[var(--radius-card)] bg-surface px-4 py-10 text-center text-sm text-muted">{emptyText}</p>;
@@ -56,7 +56,8 @@ export function TrackList(props: TrackListProps) {
             key={track.id}
             track={track}
             number={props.numbered ? index + 1 : undefined}
-            projectName={showProject && track.projectId ? projectNames.get(track.projectId) : undefined}
+            projectName={showProject && track.projectId ? projectsById.get(track.projectId)?.name : undefined}
+            projectCoverSeed={track.projectId ? projectsById.get(track.projectId)?.coverSeed : undefined}
             progress={progress[track.id]}
             onMenu={() => setMenuFor(track)}
             onRetryUpload={(file) => onRetryUpload(track.id, file)}

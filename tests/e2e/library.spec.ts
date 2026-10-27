@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { MESSAGES } from "../../src/lib/messages";
 import { chooseFile, expectNoHorizontalScroll, openMenu } from "../helpers/e2e-actions";
 import { loginViaMagicLink } from "../helpers/e2e-login";
@@ -57,4 +57,70 @@ test("arquivo que não é áudio mostra o erro e não cria faixa", async ({ page
   await chooseFile(page, "tests/fixtures/doc.pdf");
   await expect(page.getByText(MESSAGES.unsupported_format)).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(0);
+});
+
+// A arte da capa (só o desenho, sem o nome por cima), para comparar entre telas.
+const art = (page: Page, name: string) =>
+  page.getByRole("img", { name: `Capa de ${name}` }).first().locator("svg").evaluate((el) => el.outerHTML);
+
+async function createProject(page: Page, name: string) {
+  await page.goto("/projetos");
+  await page.getByRole("button", { name: "Novo projeto" }).click();
+  await page.getByLabel("Nome do projeto").fill(name);
+  const preview = await art(page, name);
+  await page.getByRole("button", { name: "Criar" }).click();
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  return preview;
+}
+
+test("Outra arte troca a capa, fica salva e aparece na grade e no link", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  await createProject(page, "Fila");
+  const before = await art(page, "Fila");
+  const saved = page.waitForResponse((r) => r.url().includes("/api/projects/") && r.request().method() === "PATCH");
+  await page.getByRole("button", { name: "Outra arte" }).click();
+  expect((await saved).status()).toBe(200);
+  await expect.poll(() => art(page, "Fila")).not.toBe(before);
+  const chosen = await art(page, "Fila");
+  await page.reload();
+  await expect.poll(() => art(page, "Fila")).toBe(chosen);
+
+  await page.getByRole("button", { name: "Compartilhar projeto" }).click();
+  const link = await page.getByRole("dialog").getByLabel("Link", { exact: true }).inputValue();
+  await page.keyboard.press("Escape");
+  await page.goto("/projetos");
+  await expect.poll(() => art(page, "Fila")).toBe(chosen);
+
+  const anon = await (await browser.newContext()).newPage();
+  await anon.goto(link);
+  await expect.poll(() => art(anon, "Fila")).toBe(chosen);
+});
+
+test("cliques seguidos em Outra arte: fica salva a última que apareceu", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  await createProject(page, "Rápido");
+  // O primeiro pedido demora: sem fila, ele chegaria por último ao servidor e venceria.
+  let first = true;
+  await page.route("**/api/projects/*", async (route) => {
+    if (route.request().method() === "PATCH" && first) {
+      first = false;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    await route.continue();
+  });
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Outra arte" }).click();
+  const last = await art(page, "Rápido");
+  await page.waitForTimeout(3000);
+  await page.reload();
+  await expect.poll(() => art(page, "Rápido")).toBe(last);
+});
+
+test("projeto sem arte escolhida mostra a arte do nome", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  const preview = await createProject(page, "Antigo");
+  await expect.poll(() => art(page, "Antigo")).toBe(preview);
 });
