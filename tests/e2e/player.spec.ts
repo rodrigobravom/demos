@@ -104,3 +104,23 @@ test("no link público, faixa excluída depois de a página abrir é pulada", as
   await expect(player.getByText("long")).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => isPlaying(anon)).toBe(true);
 });
+
+// No celular, a mensagem de erro ganha uma linha só dela: não passa da tela do player nem fica sob as teclas.
+test("no celular, o erro do player cabe na tela sem cobrir as teclas", async ({ page }) => {
+  test.setTimeout(120_000);
+  await loginViaMagicLink(page);
+  await uploadReady(page, "tests/fixtures/tone.wav", "tone", "0:03");
+  await page.route("**/api/tracks/*/play", (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: { code: "internal_error", message: "x" } }) }),
+  );
+
+  await page.getByRole("button", { name: "Tocar tone" }).click();
+  const player = page.getByRole("region", { name: "Player" });
+  const error = player.getByText("Não foi possível tocar");
+  await expect(error).toBeVisible();
+  const e = (await error.boundingBox())!;
+  const prev = (await player.getByRole("button", { name: "Anterior" }).boundingBox())!;
+  expect(e.x + e.width).toBeLessThanOrEqual(prev.x);
+  const title = (await player.getByText("tone", { exact: true }).boundingBox())!;
+  expect(title.width).toBeGreaterThan(0);
+});

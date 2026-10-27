@@ -72,16 +72,25 @@ const SCENE: SceneOptions = {
     tl.fromTo(q(`${active} [data-part="toggle-on"]`), { opacity: 1 }, { opacity: 0, duration: 0.05 }, 0.82);
     tl.fromTo(q('[data-part="live-phone"] [data-part="phone-off"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.86);
 
+    // Só a opacidade (não a visibility): o leitor de tela lê as três frases. Ela fica nas próprias linhas, como na
+    // cena 2, para o texto de baixo contar como apagado, e não coberto.
+    // A frase da vez fica no topo da pilha, como as etapas da cena 2.
     q('[data-part="beat-text"]').forEach((el, i) => {
       const at = BEAT_CUTS[i];
+      const lines = el.querySelectorAll("h3 > span, p");
+      if (i === 0) gsap.set(el, { zIndex: 1 });
       if (i > 0) {
         // O estado inicial vai direto no elemento (um set na posição 0 da timeline só vale depois que a
         // rolagem se move); o matchMedia do palco desfaz isso na limpeza.
-        gsap.set(el, { autoAlpha: 0 });
-        tl.set(el, { autoAlpha: 1 }, at);
+        gsap.set(lines, { opacity: 0 });
+        tl.set(lines, { opacity: 1 }, at);
+        tl.set(el, { zIndex: 1 }, at);
         tl.fromTo(el, { y: 24 }, { y: 0, ease: "power2.out", duration: 0.04, immediateRender: false }, at);
       }
-      if (i < BEAT_CUTS.length - 1) tl.set(el, { autoAlpha: 0 }, BEAT_CUTS[i + 1]);
+      if (i < BEAT_CUTS.length - 1) {
+        tl.set(lines, { opacity: 0 }, BEAT_CUTS[i + 1]);
+        tl.set(el, { zIndex: 0 }, BEAT_CUTS[i + 1]);
+      }
     });
   },
 };

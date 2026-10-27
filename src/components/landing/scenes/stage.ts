@@ -31,10 +31,12 @@ export function createScene(root: HTMLElement, opts: SceneOptions): () => void {
       motion: "(prefers-reduced-motion: no-preference)",
       reduced: "(prefers-reduced-motion: reduce)",
       phone: "(max-width: 767px)",
+      // Abaixo de 600px de altura os palcos não cabem (medido nas três cenas em 560 e 600).
+      short: "(max-height: 599px)",
     },
     (c) => {
-      const { reduced = false, phone = false } = c.conditions ?? {};
-      const plan = scenePlan({ phone, reduced }, opts);
+      const { reduced = false, phone = false, short = false } = c.conditions ?? {};
+      const plan = scenePlan({ phone, reduced, short }, opts);
       if (plan.mode === "rest") {
         root.classList.remove("is-live");
         root.classList.add("is-rest");

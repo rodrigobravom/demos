@@ -39,17 +39,19 @@ const SCENE: SceneOptions = {
     // Quando a tela já quase cobre o palco, o que ela mostra se apaga (fica a tela preta) e a biblioteca acende
     // por cima, sem nada da tela aparecendo através dela.
     tl.to(q('[data-part="recorder"] [data-part="screen"] > g'), { opacity: 0, duration: 0.08 }, 0.36);
+    // A biblioteca, o título e a frase entram só pela opacidade (não pela visibility): o leitor de tela lê a cena
+    // inteira desde o começo.
     tl.fromTo(
       q('[data-part="library"]'),
-      { autoAlpha: 0, scale: 0.96 },
-      { autoAlpha: 1, scale: 1, ease: "power2.out", duration: 0.15 },
+      { opacity: 0, scale: 0.96 },
+      { opacity: 1, scale: 1, ease: "power2.out", duration: 0.15 },
       0.45,
     );
     // O gravador some enquanto a biblioteca termina de abrir, para o texto gigante da tela não sobrar nas bordas.
     tl.to(recorder, { autoAlpha: 0, duration: 0.1 }, 0.55);
     // Um tween por peça (com stagger, o estado inicial só valia para a primeira).
     q('[data-part="title"], [data-part="sentence"]').forEach((el, i) =>
-      tl.fromTo(el, { y: 48, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: "power2.out", duration: 0.15 }, 0.7 + i * 0.03),
+      tl.fromTo(el, { y: 48, opacity: 0 }, { y: 0, opacity: 1, ease: "power2.out", duration: 0.15 }, 0.7 + i * 0.03),
     );
   },
 };

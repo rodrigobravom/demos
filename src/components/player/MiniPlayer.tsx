@@ -28,10 +28,14 @@ export function MiniPlayer({ withNav = true }: { withNav?: boolean }) {
             {current.subtitle && <p className="truncate text-xs text-faint">{current.subtitle}</p>}
             <p className="truncate text-sm font-medium text-text">{current.title}</p>
           </div>
-          <p className={`num shrink-0 text-xs ${error ? "text-negative" : "text-faint"}`}>
-            {error ?? `${formatDuration(currentTime)} / ${formatDuration(duration)}`}
-          </p>
+          {!error && (
+            <p className="num shrink-0 text-xs text-faint">
+              {formatDuration(currentTime)} / {formatDuration(duration)}
+            </p>
+          )}
         </div>
+        {/* O erro ganha uma linha só dele e quebra se precisar: ao lado do título, não cabia no celular. */}
+        {error && <p className="mt-0.5 text-xs text-negative">{error}</p>}
         <div className="relative mt-1 h-4">
           <div className="absolute inset-x-0 top-1.5 h-1 overflow-hidden rounded-full bg-raised">
             <div className="h-full bg-accent" style={{ width: `${played}%` }} />

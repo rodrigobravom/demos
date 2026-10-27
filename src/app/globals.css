@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tela baixa (celular deitado, janela baixa): o mesmo limite em que as cenas param (scenes/stage.ts). */
+@custom-variant short (@media (max-height: 599px));
+
 /*
   MyDemos: tema escuro único, grafite com objetos cor de massa (direção "o objeto, grande" da taste skill).
   Camadas pela claridade: chão #141414, painel #1d1d1c, painel interno #262625.

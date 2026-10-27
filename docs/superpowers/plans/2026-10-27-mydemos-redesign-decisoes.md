@@ -103,3 +103,34 @@ Top three problems (ficam, abaixo do que um estranho notaria):
 2. Cena 3 no computador: o meio do palco é a pista da etiqueta do link e fica vazio quando ela não está passando.
 3. Teto de design: sem fotografias nem vídeo, a nota de design não passa de 6,5 pela régua da taste skill, e a nota geral fica em 7,4, abaixo de 7,5. O próximo salto vem de imagens reais (fotos do processo de gravação, ou um vídeo do app em Remotion).
 Task 12: Ruling: o rodapé da página leva ao /privacidade só depois que as cenas assentam; o palco agora liga assim que o componente monta (antes esperava as fontes) e o refresh espera as fontes; o teste do rodapé espera a cena 3 começar — no dev, o rodapé mudava de lugar no meio do clique — se errado: um pulo de layout curto ao carregar.
+Task 12: complete (commits 4945e17..b172097, tests: npx playwright test tests/e2e/scenes.spec.ts tests/e2e/landing.spec.ts tests/e2e/full-flow.spec.ts →   17 passed (58.0s))
+Final review: opus reviewer, verdict "With fixes" (0 Critical, 4 Important, 11 Minor); all 5 Review Focus items verified by hand by the reviewer.
+Final: fixed scene text hidden from screen readers (autoAlpha → opacity on the text lines) — "leitor de tela: com as cenas vivas, todo o texto delas fica acessível" RED→GREEN, suite unit 47/47, int 71/71, e2e 44/44
+Final: fixed short viewports (landscape phone, low window): scenes rest below 600px of height, hero recorder moves right of the title — "tela baixa descansa, no computador e no celular" + "tela baixa 844x390 / 667x375 / 1280x560" RED→GREEN, suite unit 47/47, int 71/71, e2e 44/44
+Final: fixed player error overflowing on phones (own line, wraps) — "no celular, o erro do player cabe na tela sem cobrir as teclas" RED→GREEN, suite unit 47/47, int 71/71, e2e 44/44
+Final: fixed (found while fixing the first) the shown step sat under the faded steps, so clicks and selection hit invisible text — "o texto à mostra fica por cima da pilha" RED→GREEN, suite unit 47/47, int 71/71, e2e 44/44; inspect.mjs 0 FAIL 3 WARN (same defended WARNs), scenes.mjs ok
+Final: Ruling: cover initials overflowing (Important 4) not fixed here — the user approved the capas-com-arte spec and plan, whose Task 2 removes the initials altogether — cost if wrong: if that plan stalls, M/W initials stay clipped in the preview
+Final: Ruling: short-screen threshold is max-height 599px, not the reviewer's 540px — scene 3 already overflowed at 560px and all three scenes held at 600px in screenshots — cost if wrong: laptop windows between 560 and 600px tall get the still compositions instead of the scenes
+Final: Ruling: the "viradas" and "começo da cena 3" tests now measure effective opacity of the first title line instead of the wrapper — the opacity moved to the text lines so the inspector sees faded text as faded; the behaviour asserted (one block shown) is unchanged — cost if wrong: none found
+Final: Ruling: declined "visual taste and critique scores" — the user judges them on the preview — cost if wrong: none, the preview is the gate
+Final: Ruling: declined "inspect/scenes not re-run by the reviewer" — re-run in the fix pass: 0 FAIL — cost if wrong: none
+Final: Ruling: declined "full Playwright suite not run by the reviewer" — run in the fix pass: 44/44 — cost if wrong: none
+Final: Ruling: declined "flaky 'link de áudio expirado'" — audio logic untouched by this branch; passed in both fix-pass runs — cost if wrong: a pre-existing flake keeps flaking
+Final: Ruling: declined "mobile dynamic toolbar vs 100svh" — sticky stages use svh, progress uses the document; not testable headless — cost if wrong: a small jump in scene progress when the phone toolbar collapses
+Final: Ruling: declined "Vercel preview and Supabase redirect" — deployment, handled with the user — cost if wrong: none
+Final: Ruling: declined "project page buttons instead of a menu" — existing behaviour, spec says behaviour does not change — cost if wrong: one more row of buttons on phones
+Final: Ruling: declined "round player keys vs one button shape" — the spec asks for round recorder keys in the player — cost if wrong: two button shapes in the app
+Final: Ruling: declined "Recursos title spans 1–4 instead of 1–3" — layout nuance for the visual approval — cost if wrong: none
+Final: Ruling: declined "top nav inside main, no skip link" — pre-existing landmark pattern, out of this spec — cost if wrong: keyboard users tab through the header nav first
+Final: Ruling: declined "EA glyph collision at -0.05em" — goes away with the capas-com-arte plan (no initials) — cost if wrong: as for Important 4
+Final: minor (deferred): deep link to /#como-funciona from another page lands in scene 1 (scenes grow after hydration)
+Final: minor (deferred): keyboard test uses focus() instead of Tab and does not check :focus-visible; resize test resizes at the page top, not mid-scene
+Final: minor (deferred): GSAP imported outside landing/scenes/ (StepsScene, LinkScene, ScrollTurn), against a Global Constraint
+Final: minor (deferred): on phones the scene 2 rest recorders do not spin their reels as each step appears (spec 4.6)
+Final: minor (deferred): aria-current="step" stays on Envie at rest, without script and with reduced motion
+Final: minor (deferred): dead CSS from removed Chapters/Stages (.mask-line, @keyframes rise, .stage-range*, .swap)
+Final: minor (deferred): cover name text can drop to 10–11px (below the 13px floor) — the capas plan sets an 11px floor and hides it below that
+Final: minor (deferred): sample link mydemos.app/s/Xk3p shows a domain the product does not own and is not marked as an example
+Final: minor (deferred): Unbounded loads the whole variable weight axis (~51KB) though only 800 is used
+Final: minor (deferred): expectNoHorizontalScroll compares with innerWidth (tolerates ~15px with classic scrollbars)
+Final: minor (deferred): icon geometry copied in Mark.tsx, AppIcon.tsx and opengraph-image.tsx

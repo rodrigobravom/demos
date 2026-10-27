@@ -16,6 +16,12 @@ test("celular com hold próprio", () =>
 test("celular 'same' herda o hold", () =>
   expect(scenePlan({ phone: true, reduced: false }, { hold: 2 })).toEqual({ mode: "live", hold: 2 }));
 
+// Celular deitado ou janela baixa: o palco não cabe, a cena mostra a composição final.
+test("tela baixa descansa, no computador e no celular", () => {
+  expect(scenePlan({ phone: false, reduced: false, short: true }, { hold: 2 })).toEqual({ mode: "rest" });
+  expect(scenePlan({ phone: true, reduced: false, short: true }, { hold: 2, phone: { hold: 1 } })).toEqual({ mode: "rest" });
+});
+
 test("beatAt divide o progresso em batidas", () => {
   expect([0, 0.24, 0.25, 0.5, 0.99, 1].map((p) => beatAt(p, 4))).toEqual([0, 0, 1, 2, 3, 3]);
 });

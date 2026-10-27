@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { LANDING } from "../../src/components/landing/copy";
 import { MESSAGES } from "../../src/lib/messages";
 import { expectNoHorizontalScroll } from "../helpers/e2e-actions";
 
@@ -14,6 +15,24 @@ async function scrollScene(page: Page, scene: string, at = 1) {
     [scene, at] as const,
   );
   await page.waitForTimeout(600);
+}
+
+// Quantos blocos de texto da cena estão à mostra: a primeira linha do título de cada bloco, pela opacidade efetiva
+// (a dela vezes a de cada ancestral) e pela visibility. Não importa em qual elemento a cena põe a opacidade.
+function shownCount(page: Page, scene: string, part: string) {
+  return page.evaluate(
+    ([scene, part]) => {
+      const seen = (el: Element) => {
+        let opacity = 1;
+        for (let p: Element | null = el; p; p = p.parentElement) opacity *= Number(getComputedStyle(p).opacity);
+        return getComputedStyle(el).visibility === "visible" ? opacity : 0;
+      };
+      return [...document.querySelectorAll(`[data-scene="${scene}"] [data-part="${part}"] h3 > span:first-child`)].filter(
+        (line) => seen(line) > 0.05,
+      ).length;
+    },
+    [scene, part] as const,
+  );
 }
 
 test.describe("computador", () => {
@@ -42,27 +61,33 @@ test.describe("computador", () => {
     await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
     for (const at of [0, 0.245, 0.25, 0.2502, 0.255, 0.5, 0.75]) {
       await scrollScene(page, "scene-steps", at);
-      const shown = await page.evaluate(
-        () =>
-          [...document.querySelectorAll('[data-scene="scene-steps"] [data-part="step-text"]')].filter(
-            (el) => getComputedStyle(el).visibility === "visible" && Number(getComputedStyle(el).opacity) > 0.05,
-          ).length,
-      );
-      expect(shown, `virada em ${at}`).toBe(1);
+      expect(await shownCount(page, "scene-steps", "step-text"), `virada em ${at}`).toBe(1);
     }
+  });
+
+  // As etapas ficam empilhadas no mesmo lugar: a que está à mostra fica por cima, senão clicar ou selecionar o
+  // texto dela pega o texto apagado de outra etapa.
+  test("o texto à mostra fica por cima da pilha", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    const onTop = (sel: string) =>
+      page.locator(sel).first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+    await scrollScene(page, "scene-steps", 0.1);
+    expect(await onTop("#etapa-0 h3")).toBe(true);
+    await scrollScene(page, "scene-steps", 0.6);
+    expect(await onTop("#etapa-2 h3")).toBe(true);
+    await scrollScene(page, "scene-link", 0.1);
+    expect(await onTop('[data-scene="scene-link"] [data-part="beat-text"] h3')).toBe(true);
   });
 
   test("no começo da cena 3 só a primeira frase aparece", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('[data-scene="scene-link"]')).toHaveClass(/is-live/);
     await scrollScene(page, "scene-link", 0);
-    const shown = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('[data-scene="scene-link"] [data-part="beat-text"]')].filter(
-          (el) => getComputedStyle(el).visibility === "visible" && Number(getComputedStyle(el).opacity) > 0.05,
-        ).length,
-    );
-    expect(shown).toBe(1);
+    expect(await shownCount(page, "scene-link", "beat-text")).toBe(1);
   });
 
   test("teclado: Tab até Junte e Enter mostram a etapa", async ({ page }) => {
@@ -118,6 +143,27 @@ test.describe("computador", () => {
     }
   });
 
+  // O que a cena esconde para quem vê só some da tela: o leitor de tela continua lendo todos os textos.
+  test("leitor de tela: com as cenas vivas, todo o texto delas fica acessível", async ({ page }) => {
+    await page.goto("/");
+    for (const scene of ["scene-library", "scene-steps", "scene-link"])
+      await expect(page.locator(`[data-scene="${scene}"]`)).toHaveClass(/is-live/);
+    await scrollScene(page, "scene-steps", 0.5);
+    const texts = [
+      LANDING.library.title[0],
+      LANDING.library.sentence,
+      ...LANDING.steps.items.flatMap((s) => [s.clause[0], s.detail]),
+      ...LANDING.link.beats.map(([first]) => first),
+      ...LANDING.link.details,
+    ];
+    const tree = (
+      await Promise.all(
+        ["scene-library", "scene-steps", "scene-link"].map((s) => page.locator(`[data-scene="${s}"]`).ariaSnapshot()),
+      )
+    ).join("\n");
+    for (const text of texts) expect(tree, text).toContain(text);
+  });
+
   test("de 1440 para 390, as etapas empilham sem rolagem horizontal", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
@@ -129,3 +175,27 @@ test.describe("computador", () => {
       await expect(page.getByRole("heading", { name })).toBeVisible();
   });
 });
+
+// Celular deitado e janela baixa: as cenas não cabem e ficam paradas; o gravador da abertura continua grande,
+// à direita do título, sem ficar embaixo dele.
+for (const [w, h] of [
+  [844, 390],
+  [667, 375],
+  [1280, 560],
+] as const) {
+  test(`tela baixa ${w}x${h}: cenas paradas e o gravador da abertura à vista`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/");
+    for (const scene of ["scene-library", "scene-steps", "scene-link"])
+      await expect(page.locator(`[data-scene="${scene}"]`)).toHaveClass(/is-rest/);
+    await expectNoHorizontalScroll(page);
+    const recorder = (await page.getByRole("img", { name: "Gravador MyDemos" }).first().boundingBox())!;
+    const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(recorder.width, "largura do gravador").toBeGreaterThanOrEqual(h * 0.4);
+    expect(recorder.x + recorder.width / 2, "metade do gravador na tela").toBeLessThanOrEqual(w);
+    expect(recorder.y, "gravador começa na primeira tela").toBeLessThan(h * 0.5);
+    expect(recorder.x, "gravador à direita do título").toBeGreaterThanOrEqual(title.x + title.width - 12);
+    const sentence = (await page.getByText(LANDING.hero.sentence).boundingBox())!;
+    expect(recorder.x, "gravador à direita da frase").toBeGreaterThanOrEqual(sentence.x + sentence.width - 12);
+  });
+}

@@ -20,17 +20,28 @@ const SCENE: SceneOptions = {
   build: (tl, { q }) => {
     const texts = q('[data-part="step-text"]');
     // Na virada é um corte: a etapa que sai some no mesmo instante em que a próxima aparece (que então sobe 24px).
-    // Nunca há um ponto da rolagem sem texto, nem dois textos um por cima do outro.
+    // Nunca há um ponto da rolagem sem texto, nem dois textos um por cima do outro. Some só a opacidade (não a
+    // visibility): o leitor de tela continua lendo as quatro etapas. A opacidade fica nas próprias linhas (não no
+    // invólucro), para o inspetor também ver que o texto de baixo está apagado, e não coberto.
+    // As etapas ficam empilhadas na mesma célula: a da vez sobe para o topo da pilha, para clicar ou selecionar o
+    // texto à mostra pegar ele, e não o texto apagado de outra etapa.
     texts.forEach((el, i) => {
       const at = i / BEATS;
+      const lines = el.querySelectorAll("h3 > span, p");
+      const step = el.closest("li");
+      if (i === 0) gsap.set(step, { zIndex: 1 });
       if (i > 0) {
         // O estado inicial vai direto no elemento (um set na posição 0 da timeline só vale depois que a
         // rolagem se move); o matchMedia do palco desfaz isso na limpeza.
-        gsap.set(el, { autoAlpha: 0 });
-        tl.set(el, { autoAlpha: 1 }, at);
+        gsap.set(lines, { opacity: 0 });
+        tl.set(lines, { opacity: 1 }, at);
+        tl.set(step, { zIndex: 1 }, at);
         tl.fromTo(el, { y: 24 }, { y: 0, ease: "power2.out", duration: 0.04, immediateRender: false }, at);
       }
-      if (i < texts.length - 1) tl.set(el, { autoAlpha: 0 }, (i + 1) / BEATS);
+      if (i < texts.length - 1) {
+        tl.set(lines, { opacity: 0 }, (i + 1) / BEATS);
+        tl.set(step, { zIndex: 0 }, (i + 1) / BEATS);
+      }
     });
     tl.to(q('[data-part="live-recorder"] [data-part="reel"]'), { rotation: 720, transformOrigin: "50% 50%", duration: 1 }, 0);
   },
