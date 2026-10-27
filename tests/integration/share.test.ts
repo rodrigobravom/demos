@@ -7,7 +7,7 @@ import { DELETE as deleteTrack } from "@/app/api/tracks/[id]/route";
 import { getSharedItem } from "@/lib/share/server";
 import { authed, ctx } from "../helpers/api";
 import { seedProject, seedTrack } from "../helpers/seed";
-import { createTestUser, type TestUser } from "../helpers/users";
+import { adminClient, createTestUser, type TestUser } from "../helpers/users";
 
 async function share(user: TestUser, target: { trackId: string } | { projectId: string }) {
   const res = await createLink(authed("/api/share-links", user.accessToken, { method: "POST", body: JSON.stringify(target) }));
@@ -114,5 +114,43 @@ describe("isolamento", () => {
     const u = await createTestUser();
     const t = await seedTrack(u);
     expect((await playPublic("x".repeat(22), t.id)).status).toBe(404);
+  });
+});
+
+describe("arte no link compartilhado", () => {
+  const setSeed = async (projectId: string, seed: number) => {
+    const { error } = await adminClient().from("projects").update({ cover_seed: seed }).eq("id", projectId);
+    if (error) throw error;
+  };
+
+  test("link de projeto traz a arte do projeto", async () => {
+    const u = await createTestUser();
+    const p = await seedProject(u, "Verão 2026");
+    await setSeed(p.id, 77);
+    const { link } = await share(u, { projectId: p.id });
+    expect((await getSharedItem(link.token))!.cover).toEqual({ name: "Verão 2026", seed: 77 });
+  });
+
+  test("link de faixa usa a arte do projeto da faixa", async () => {
+    const u = await createTestUser();
+    const p = await seedProject(u, "Primeiro EP");
+    await setSeed(p.id, 5);
+    const t = await seedTrack(u, { title: "Voz guia", projectId: p.id });
+    const { link } = await share(u, { trackId: t.id });
+    expect((await getSharedItem(link.token))!.cover).toEqual({ name: "Primeiro EP", seed: 5 });
+  });
+
+  test("faixa sem projeto usa a arte do título", async () => {
+    const u = await createTestUser();
+    const solta = await seedTrack(u, { title: "Solta" });
+    expect((await getSharedItem((await share(u, { trackId: solta.id })).link.token))!.cover).toEqual({ name: "Solta", seed: null });
+
+    // Projeto apagado depois: a faixa fica sem projeto e o link passa para a arte do título.
+    const p = await seedProject(u, "Apagado");
+    await setSeed(p.id, 3);
+    const t = await seedTrack(u, { title: "Órfã", projectId: p.id });
+    const { link } = await share(u, { trackId: t.id });
+    await adminClient().from("projects").delete().eq("id", p.id);
+    expect((await getSharedItem(link.token))!.cover).toEqual({ name: "Órfã", seed: null });
   });
 });

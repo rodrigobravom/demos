@@ -14,6 +14,8 @@ export type SharedItem = {
   link: { id: string; isActive: boolean; allowDownload: boolean };
   kind: "track" | "project";
   title: string;
+  // A arte da capa: a do projeto (com a semente escolhida) ou, numa faixa sem projeto, a do título.
+  cover: { name: string; seed: number | null };
   tracks: SharedTrack[];
 };
 
@@ -75,15 +77,23 @@ export async function getSharedItem(token: string): Promise<SharedItem | null> {
   if (data.track_id) {
     const { data: track } = await admin
       .from("tracks")
-      .select(`${TRACK_FIELDS}, status`)
+      .select(`${TRACK_FIELDS}, status, project_id`)
       .eq("id", data.track_id)
       .maybeSingle();
     if (!track) return null;
     const ready = track.status === "ready" && track.preview_key;
-    return { link, kind: "track", title: track.title, tracks: ready ? [toSharedTrack(track)] : [] };
+    const album = track.project_id
+      ? (await admin.from("projects").select("name, cover_seed").eq("id", track.project_id).maybeSingle()).data
+      : null;
+    const cover = album ? { name: album.name as string, seed: album.cover_seed as number | null } : { name: track.title, seed: null };
+    return { link, kind: "track", title: track.title, cover, tracks: ready ? [toSharedTrack(track)] : [] };
   }
 
-  const { data: project } = await admin.from("projects").select("name").eq("id", data.project_id).maybeSingle();
+  const { data: project } = await admin
+    .from("projects")
+    .select("name, cover_seed")
+    .eq("id", data.project_id)
+    .maybeSingle();
   if (!project) return null;
   const { data: tracks } = await admin
     .from("tracks")
@@ -92,5 +102,11 @@ export async function getSharedItem(token: string): Promise<SharedItem | null> {
     .eq("status", "ready")
     .not("preview_key", "is", null)
     .order("position", { ascending: true });
-  return { link, kind: "project", title: project.name, tracks: (tracks ?? []).map(toSharedTrack) };
+  return {
+    link,
+    kind: "project",
+    title: project.name,
+    cover: { name: project.name, seed: project.cover_seed },
+    tracks: (tracks ?? []).map(toSharedTrack),
+  };
 }

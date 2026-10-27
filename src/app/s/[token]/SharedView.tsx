@@ -15,6 +15,7 @@ type SharedViewProps = {
   token: string;
   kind: "track" | "project";
   title: string;
+  cover: { name: string; seed: number | null };
   allowDownload: boolean;
   tracks: SharedTrack[];
 };
@@ -28,7 +29,7 @@ function summary(kind: SharedViewProps["kind"], tracks: SharedTrack[]): string {
     : `Projeto com ${count}, compartilhado pelo MyDemos.`;
 }
 
-function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
+function Album({ token, kind, title, cover, allowDownload, tracks }: SharedViewProps) {
   const player = usePlayer();
   const playable: PlayableTrack[] = tracks.map((t) => ({
     ...t,
@@ -43,7 +44,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
       </Link>
 
       <header className="mt-8 grid gap-8 md:mt-14 md:grid-cols-[minmax(0,420px)_1fr] md:items-end md:gap-12">
-        <AlbumCover name={title} className="w-full max-w-[420px]" />
+        <AlbumCover name={cover.name} seed={cover.seed} className="w-full max-w-[420px]" />
         <div className="flex flex-col items-start gap-5">
           <h1 className="font-display text-[clamp(30px,5vw,64px)] leading-[1.02] tracking-[-0.035em] break-words uppercase">{title}</h1>
           <p className="num max-w-[44ch] text-lg leading-relaxed text-muted">{summary(kind, tracks)}</p>

@@ -40,6 +40,7 @@ export default async function SharedPage({ params }: Props) {
       token={token}
       kind={item.kind}
       title={item.title}
+      cover={item.cover}
       allowDownload={item.link.allowDownload}
       tracks={item.tracks.map((t) => ({ id: t.id, title: t.title, durationSeconds: t.durationSeconds }))}
     />
