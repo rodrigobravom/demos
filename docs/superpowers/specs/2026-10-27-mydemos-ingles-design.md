@@ -55,9 +55,8 @@ A língua de cada pedido de página sai desta ordem, e a primeira que responder 
 
 ## 5. O que é traduzido
 
-- **Tudo o que o site escreve:** textos das telas, botões, rótulos, avisos, estados vazios, mensagens de erro (as que
-  vêm do servidor são mostradas pela tradução do código do erro, e o texto em português do servidor fica só como
-  reserva), títulos de aba, `description`, a imagem de compartilhamento (Open Graph) e o manifesto do app.
+- **Tudo o que o site escreve:** textos das telas, botões, rótulos, avisos, estados vazios, mensagens de erro (inclusive
+  as que vêm do servidor, ver item 6), títulos de aba, `description`, a imagem de compartilhamento (Open Graph) e o manifesto do app.
 - **Números e datas:** formatados na língua da vez ("4 faixas" / "4 tracks", "412 MB de 2 GB" / "412 MB of 2 GB",
   "1 álbum" / "1 album"). Durações (`0:30`) não mudam.
 - **Exemplos da página inicial:** nomes de exemplo em inglês (por exemplo "First EP", "Summer 2026"), com as mesmas
@@ -103,8 +102,10 @@ A língua de cada pedido de página sai desta ordem, e a primeira que responder 
 - **Cliente:** o layout raiz entrega a língua da vez aos componentes de cliente (um provedor de contexto); eles
   escolhem o dicionário por ela.
 - **Sem biblioteca nova** de tradução e sem reorganizar as rotas em `app/[lang]`.
-- **Erros do servidor:** as rotas continuam devolvendo `{ error: { code, message } }`; a tela mostra o texto do
-  dicionário para `code` e só usa `message` se o código não tiver tradução.
+- **Erros do servidor:** as rotas continuam devolvendo `{ error: { code, message } }`, com `message` já na língua de
+  quem pediu (as mesmas regras do item 3, lidas do pedido). Traduzir só pelo código não basta: o mesmo código
+  (`internal_error`) tem mensagens diferentes conforme a ação ("Não foi possível criar o projeto", "...salvar").
+  Os avisos que nascem no navegador (sem conexão, erro desconhecido) vêm do dicionário da tela.
 
 ## 7. Verificação
 
