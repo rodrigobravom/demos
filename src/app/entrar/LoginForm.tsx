@@ -7,13 +7,16 @@ import { buttonStyles } from "@/components/ui/buttonStyles";
 import { fill } from "@/lib/i18n/fill";
 import { browserClient } from "@/lib/supabase/browser";
 
+type LoginError = "failed" | "googleFailed" | "sendFailed";
+
 export function LoginForm() {
   const { login } = useT().app;
   const params = useSearchParams();
   const next = params.get("next") ?? "/biblioteca";
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(params.get("erro") ? login.failed : null);
+  // Guarda qual aviso é, não o texto: trocar a língua com o aviso na tela mostra ele na língua nova.
+  const [error, setError] = useState<LoginError | null>(params.get("erro") ? "failed" : null);
   const [busy, setBusy] = useState(false);
 
   const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -24,7 +27,7 @@ export function LoginForm() {
       provider: "google",
       options: { redirectTo: redirectTo() },
     });
-    if (error) setError(login.googleFailed);
+    if (error) setError("googleFailed");
   }
 
   async function sendMagicLink(event: React.FormEvent) {
@@ -36,7 +39,7 @@ export function LoginForm() {
       options: { emailRedirectTo: redirectTo() },
     });
     setBusy(false);
-    if (error) setError(login.sendFailed);
+    if (error) setError("sendFailed");
     else setSentTo(email);
   }
 
@@ -82,7 +85,7 @@ export function LoginForm() {
         </button>
       </form>
 
-      {error && <p className="text-center text-sm text-negative">{error}</p>}
+      {error && <p className="text-center text-sm text-negative">{login[error]}</p>}
     </div>
   );
 }

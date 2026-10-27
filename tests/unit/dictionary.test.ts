@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { coverArt } from "@/lib/cover";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { count, fill } from "@/lib/i18n/fill";
 import { LOCALES } from "@/lib/i18n/locale";
@@ -45,3 +46,20 @@ test("só a tradução avisa que o português prevalece", () => {
   expect(getDictionary("pt").legal.ptPrevails).toBe("");
   expect(getDictionary("en").legal.ptPrevails).toBe("If the two versions differ, the Portuguese version prevails.");
 });
+
+// As capas de exemplo da página inicial: a mesma arte nas duas línguas (a semente vem junto do nome traduzido),
+// e em português a arte continua a que nasce do nome.
+function exampleArt(locale: (typeof LOCALES)[number], useSeeds = true) {
+  const { covers, fragments } = getDictionary(locale).landing;
+  const seed = (s: number | undefined) => (useSeeds ? s : undefined);
+  return [
+    coverArt(covers.initial, seed(covers.initialSeed)),
+    ...fragments.tracks.flatMap((t) => (t.project ? [coverArt(t.project, seed(t.seed))] : [])),
+    coverArt(fragments.shared.album, seed(fragments.shared.seed)),
+  ].map((a) => [a.palette.ground, a.composition]);
+}
+
+test("as capas de exemplo têm a mesma arte nas duas línguas", () => expect(exampleArt("en")).toEqual(exampleArt("pt")));
+
+test("em português, as capas de exemplo continuam com a arte do nome", () =>
+  expect(exampleArt("pt")).toEqual(exampleArt("pt", false)));

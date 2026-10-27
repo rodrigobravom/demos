@@ -22,6 +22,8 @@ export const api = {
   fileUnavailable: "O arquivo desta faixa não está disponível.",
   notRetryable: "Esta faixa não pode ser reenviada.",
   notPlayable: "Esta faixa ainda não pode ser tocada.",
+  // O título de um arquivo que só tem a extensão no nome (".wav").
+  untitled: "Sem título",
   saveFailed: "Não foi possível salvar.",
   deleteFailed: "Não foi possível excluir.",
   reorderFailed: "Não foi possível salvar a ordem.",

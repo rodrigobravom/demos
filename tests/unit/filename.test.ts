@@ -3,13 +3,13 @@ import { contentDisposition, titleFromFilename } from "@/lib/filename";
 
 describe("titleFromFilename", () => {
   test("preserva acentos, barras, aspas e emoji; só tira a extensão", () => {
-    expect(titleFromFilename('Música nova / v2 "final" 🎤.wav')).toBe('Música nova / v2 "final" 🎤');
+    expect(titleFromFilename('Música nova / v2 "final" 🎤.wav', "Sem título")).toBe('Música nova / v2 "final" 🎤');
   });
   test("nome vazio vira 'Sem título'", () => {
-    expect(titleFromFilename(".wav")).toBe("Sem título");
+    expect(titleFromFilename(".wav", "Sem título")).toBe("Sem título");
   });
   test("corta em 200 caracteres", () => {
-    expect(titleFromFilename("a".repeat(300) + ".mp3")).toHaveLength(200);
+    expect(titleFromFilename("a".repeat(300) + ".mp3", "Sem título")).toHaveLength(200);
   });
 });
 

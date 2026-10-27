@@ -23,6 +23,7 @@ export const api: Dictionary["api"] = {
   fileUnavailable: "This track's file isn't available.",
   notRetryable: "This track can't be uploaded again.",
   notPlayable: "This track can't be played yet.",
+  untitled: "Untitled",
   saveFailed: "Couldn't save.",
   deleteFailed: "Couldn't delete.",
   reorderFailed: "Couldn't save the order.",

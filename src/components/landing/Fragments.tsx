@@ -74,7 +74,7 @@ export function LibraryFragment({ className = "" }: { className?: string }) {
                 className="flex min-h-[64px] items-center gap-3 border-b border-rule px-4 py-2 last:border-b-0"
               >
                 {t.project ? (
-                  <AlbumCover name={t.project} showName={false} className="w-10 shrink-0" />
+                  <AlbumCover name={t.project} seed={t.seed} showName={false} className="w-10 shrink-0" />
                 ) : (
                   <span className="size-10 shrink-0 rounded-[var(--radius-art)] bg-raised" />
                 )}
@@ -199,7 +199,7 @@ export function PhoneSharedFragment({
           <Unavailable />
         ) : (
           <>
-            <AlbumCover name={shared.album} className="w-[62%] shrink-0" />
+            <AlbumCover name={shared.album} seed={shared.seed} className="w-[62%] shrink-0" />
             <p className="mt-4 font-display text-[clamp(13px,8cqi,18px)] leading-none tracking-[-0.03em] uppercase">
               {shared.album}
             </p>

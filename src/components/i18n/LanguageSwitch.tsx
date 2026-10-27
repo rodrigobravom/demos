@@ -1,8 +1,9 @@
 "use client";
 
 import { useTransition } from "react";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { setLanguage } from "@/app/actions/language";
-import { htmlLang, LOCALES, type Locale } from "@/lib/i18n/locale";
+import { htmlLang, LANG_COOKIE, LANG_MAX_AGE, LOCALES, type Locale } from "@/lib/i18n/locale";
 import { useLocale, useT } from "./LocaleProvider";
 
 // "PT / EN": duas teclas curtas, a da vez marcada. O nome para o leitor de tela é o da língua escrito nela mesma,
@@ -13,7 +14,19 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
   const [pending, startTransition] = useTransition();
 
   const choose = (next: Locale) => {
-    if (next !== locale && !pending) startTransition(() => setLanguage(next));
+    if (next === locale || pending) return;
+    startTransition(async () => {
+      try {
+        await setLanguage(next);
+      } catch (error) {
+        // Uma aba aberta desde antes de uma nova versão do site não acha mais a ação: grava aqui e recarrega.
+        if (unstable_isUnrecognizedActionError(error)) {
+          document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${LANG_MAX_AGE}; samesite=lax`;
+          window.location.reload();
+        }
+        // Sem conexão, a página fica como está e a tecla volta a responder.
+      }
+    });
   };
 
   return (

@@ -36,6 +36,33 @@ describe("mensagens do servidor na língua de quem pediu", () => {
     expect((await res.json()).error.message).toBe("O nome precisa ter de 1 a 100 caracteres.");
   });
 
+  test("arquivo sem nome: o título padrão sai na língua de quem envia", async () => {
+    const u = await createTestUser();
+    const upload = (headers: Record<string, string>) =>
+      createUpload(
+        authed("/api/uploads", u.accessToken, {
+          method: "POST",
+          body: JSON.stringify({ filename: ".wav", size: 1024, mimeType: "audio/wav" }),
+          headers,
+        }),
+      ).then((r) => r.json());
+    expect((await upload(fromUS)).track.title).toBe("Untitled");
+    expect((await upload({})).track.title).toBe("Sem título");
+  });
+
+  test("cookie de língua malformado não derruba a API", async () => {
+    const u = await createTestUser();
+    const res = await createProject(
+      authed("/api/projects", u.accessToken, {
+        method: "POST",
+        body: JSON.stringify({ name: "" }),
+        headers: { ...fromUS, cookie: "lang=%E0%A4%A" },
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toBe(getDictionary("en").api.invalidName);
+  });
+
   test("cota esgotada: o limite aparece formatado na língua", async () => {
     const u = await createTestUser();
     await setStorageLimit(u.id, 1.5 * 1024 ** 2);

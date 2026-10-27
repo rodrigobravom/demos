@@ -16,6 +16,10 @@ test("login e app em inglês: biblioteca, projeto, compartilhar e conta", async 
     await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
   await uploadReady(page, "tests/fixtures/tone.wav", "tone", "0:03");
   await expect(page.getByRole("button", { name: "Play tone" })).toBeVisible();
+  await page.getByRole("button", { name: "Play tone" }).click();
+  await expect.poll(() => page.evaluate(() => !document.querySelector("audio")!.paused)).toBe(true);
+  await expect(page.getByRole("img", { name: "Playing now" })).toBeAttached();
+  await expect(page.locator('[aria-label="Tocando agora"]')).toHaveCount(0);
   await expect(page.getByText(/ of 2 GB/).first()).toBeVisible();
 
   await page.getByRole("link", { name: "Projects", exact: true }).first().click();

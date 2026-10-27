@@ -56,6 +56,27 @@ test.describe("computador", () => {
     await expect(heading).toBeVisible();
   });
 
+  // Trocar a língua refaz a página no lugar: as cenas precisam se montar de novo com os textos novos.
+  test("trocar para inglês na página inicial deixa cada cena com um texto à mostra", async ({ page }) => {
+    const en = getDictionary("en").landing;
+    await page.goto("/");
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    await page.getByRole("button", { name: "English (EN)" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(en.hero.title[0], "i"));
+    await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
+    for (const at of [0.1, 0.6]) {
+      await scrollScene(page, "scene-steps", at);
+      expect(await shownCount(page, "scene-steps", "step-text"), `etapas em ${at}`).toBe(1);
+      await scrollScene(page, "scene-link", at);
+      expect(await shownCount(page, "scene-link", "beat-text"), `link em ${at}`).toBe(1);
+    }
+    await expect(page.getByLabel(en.ui.albumName)).toHaveValue(en.covers.initial);
+    const grow = page.locator('[data-reveal="grow"]').first();
+    await grow.scrollIntoViewIfNeeded();
+    await expect.poll(() => grow.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  });
+
   // Parar exatamente numa virada (o inspetor rola de 900 em 900px e cai nelas) não pode mostrar a cena vazia.
   test("nas viradas da cena 2 sempre há uma etapa à mostra, e só uma", async ({ page }) => {
     await page.goto("/");

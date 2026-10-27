@@ -58,8 +58,9 @@ function Status({ track, progress, onRetry }: { track: TrackDTO; progress?: numb
 
 // Três barrinhas âmbar na faixa que está tocando: o único dado colorido da lista.
 function PlayingMark() {
+  const { tracks } = useT().app;
   return (
-    <svg className="size-3 shrink-0" viewBox="0 0 12 12" aria-label="Tocando agora" role="img">
+    <svg className="size-3 shrink-0" viewBox="0 0 12 12" aria-label={tracks.playing} role="img">
       <rect x="0" y="4" width="3" height="8" rx="1" fill="var(--color-accent)" />
       <rect x="4.5" y="0" width="3" height="12" rx="1" fill="var(--color-accent)" />
       <rect x="9" y="6" width="3" height="6" rx="1" fill="var(--color-accent)" />

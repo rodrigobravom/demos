@@ -92,6 +92,7 @@ export const app: Dictionary["app"] = {
     processing: "Processing…",
     failed: "Failed",
     invalidAudio: "This file isn't valid audio",
+    playing: "Playing now",
     play: "Play {title}",
     up: "Move up",
     down: "Move down",

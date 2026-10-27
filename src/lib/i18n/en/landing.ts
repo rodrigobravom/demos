@@ -57,6 +57,7 @@ export const landing: Dictionary["landing"] = {
     title: ["Every project", "gets a cover"],
     sentence: "The artwork comes from the project's name. Type yours and see. Don't like it? Ask for another.",
     initial: "First EP",
+    initialSeed: 58903657,
     another: "New artwork",
     others: [
       { name: "Summer 2026", tracks: "4 tracks", seed: 27 },
@@ -114,11 +115,11 @@ export const landing: Dictionary["landing"] = {
     search: "Search demos",
     storage: "412 MB of 2 GB",
     tracks: [
-      { title: "Scratch vocal", project: "First EP", date: "Oct 25", time: "3:12" },
-      { title: "Beat 92 BPM", project: "First EP", date: "Oct 24", time: "2:48" },
-      { title: "Bridge v3", project: "First EP", date: "Oct 22", time: "1:05" },
-      { title: "New chorus", project: "Summer 2026", date: "Oct 19", time: "2:57" },
-      { title: "Rehearsal audio", project: "Open rehearsal", date: "Oct 12", time: "0:48" },
+      { title: "Scratch vocal", project: "First EP", seed: 58903657, date: "Oct 25", time: "3:12" },
+      { title: "Beat 92 BPM", project: "First EP", seed: 58903657, date: "Oct 24", time: "2:48" },
+      { title: "Bridge v3", project: "First EP", seed: 58903657, date: "Oct 22", time: "1:05" },
+      { title: "New chorus", project: "Summer 2026", seed: 1012963206, date: "Oct 19", time: "2:57" },
+      { title: "Rehearsal audio", project: "Open rehearsal", seed: 629716487, date: "Oct 12", time: "0:48" },
       { title: "Guitar and vocal, take 2", date: "Oct 3", time: "4:31" },
     ],
     player: { project: "First EP", title: "Scratch vocal" },
@@ -126,6 +127,7 @@ export const landing: Dictionary["landing"] = {
     linkActive: "Link active",
     shared: {
       album: "First EP",
+      seed: 58903657,
       summary: "3 tracks, 7:05 in total",
       playAll: "Play all",
       download: "Download",

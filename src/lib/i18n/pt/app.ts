@@ -92,6 +92,7 @@ export const app = {
     processing: "Processando…",
     failed: "Falhou",
     invalidAudio: "Este arquivo não é um áudio válido",
+    playing: "Tocando agora",
     play: "Tocar {title}",
     up: "Mover para cima",
     down: "Mover para baixo",

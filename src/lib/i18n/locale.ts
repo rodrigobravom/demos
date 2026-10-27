@@ -7,6 +7,8 @@ export const LOCALES: readonly Locale[] = ["pt", "en"];
 
 // Cookie gravado só pelo seletor "PT / EN". A língua que vem do IP não é guardada.
 export const LANG_COOKIE = "lang";
+// Um ano, em segundos: o seletor guarda a escolha por esse tempo.
+export const LANG_MAX_AGE = 60 * 60 * 24 * 365;
 
 // Países de língua portuguesa: o resto do mundo vê inglês.
 export const PT_COUNTRIES: readonly string[] = ["BR", "PT", "AO", "MZ", "CV", "GW", "ST", "TL"];
@@ -29,12 +31,19 @@ export function resolveLocale(input: {
   return "pt";
 }
 
+// Como o leitor de cookies do Next (o das páginas): vale o último com esse nome, e um valor mal codificado é ignorado.
 function cookieValue(header: string | null, name: string): string | null {
+  let value: string | null = null;
   for (const part of header?.split(";") ?? []) {
     const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+    if (key !== name) continue;
+    try {
+      value = decodeURIComponent(rest.join("="));
+    } catch {
+      // %E0 e afins: fica o valor anterior, e a escolha segue pelo país e pelo navegador.
+    }
   }
-  return null;
+  return value;
 }
 
 export function localeFromRequest(req: Request): Locale {

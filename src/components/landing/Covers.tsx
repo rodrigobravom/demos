@@ -12,14 +12,17 @@ export function Covers() {
   const { covers, ui } = useT().landing;
   const [name, setName] = useState<string>(covers.initial);
   // "Outra arte" sorteia uma semente só na tela (nada é salvo); digitar volta para a arte do nome.
-  const [seed, setSeed] = useState<number | null>(null);
+  // O exemplo começa com a semente do dicionário, para ter a mesma arte nas duas línguas.
+  const [seed, setSeed] = useState<number | null>(covers.initialSeed);
   const shown = name.trim() || covers.initial;
+  // Campo vazio: volta ao nome de exemplo, com a arte dele.
+  const shownSeed = name.trim() ? seed : (seed ?? covers.initialSeed);
 
   return (
     <section
       aria-labelledby="capas-titulo"
       className="overflow-hidden px-4 py-24 transition-colors duration-500 md:px-8 md:py-32"
-      style={{ background: `color-mix(in oklab, ${coverArt(shown, seed).palette.ground} 14%, var(--color-ground))` }}
+      style={{ background: `color-mix(in oklab, ${coverArt(shown, shownSeed).palette.ground} 14%, var(--color-ground))` }}
     >
       {/* Computador largo: texto, campo e capas pequenas à esquerda, a capa grande à direita ocupando as duas linhas.
           Tablet: o título em cima; embaixo, o campo e as capas pequenas ao lado da capa grande. */}
@@ -75,7 +78,7 @@ export function Covers() {
         <div className="flex justify-end md:col-span-7 xl:col-span-5 xl:col-start-8 xl:row-span-2 xl:row-start-1">
           {/* A capa é a peça real do app (a mesma da tela do projeto): um fragmento de interface. */}
           <div data-ui className="w-full xl:max-w-[min(100%,76svh)]">
-            <AlbumCover name={shown} seed={seed} className="w-full" />
+            <AlbumCover name={shown} seed={shownSeed} className="w-full" />
           </div>
         </div>
       </div>

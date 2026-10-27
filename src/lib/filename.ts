@@ -1,9 +1,10 @@
 const MAX_TITLE_CHARS = 200;
 
-export function titleFromFilename(filename: string): string {
+// untitled: o título para um nome que só tem a extensão, na língua de quem envia.
+export function titleFromFilename(filename: string, untitled: string): string {
   const dot = filename.lastIndexOf(".");
   const base = (dot >= 0 ? filename.slice(0, dot) : filename).trim();
-  if (!base) return "Sem título";
+  if (!base) return untitled;
   return Array.from(base).slice(0, MAX_TITLE_CHARS).join("");
 }
 

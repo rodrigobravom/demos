@@ -14,7 +14,8 @@ type Step = {
 export type FeatureId = "light" | "original" | "space" | "phone" | "whatsapp" | "formats";
 
 // Uma faixa da biblioteca desenhada; a última não tem projeto (o quadrado neutro no lugar da capa).
-type SampleTrack = { title: string; project?: string; date: string; time: string };
+// seed: a semente da arte da capa do projeto, a mesma nas duas línguas (a do nome em português).
+type SampleTrack = { title: string; project?: string; seed?: number; date: string; time: string };
 
 const screens: RecorderScreen[] = [
   { top: "Primeiro EP", title: "Voz guia, refrão", progress: 0.42, left: "1:21", right: "3:12" },
@@ -80,6 +81,8 @@ export const landing = {
     title: ["Cada projeto", "ganha uma capa"] as [string, string],
     sentence: "A arte nasce do nome do projeto. Escreva o nome do seu e veja. Não gostou? Peça outra.",
     initial: "Primeiro EP",
+    // A arte das capas de exemplo é a do nome em português, nas duas línguas: a semente vai junto do nome.
+    initialSeed: 58903657,
     another: "Outra arte",
     // Como na tela Projetos do app: capa, nome e quantas faixas. Cada um com uma arte escolhida em "Outra arte"
     // (a semente), para a vitrine mostrar composições diferentes da capa grande e entre si: sol, arcos e anéis.
@@ -136,11 +139,11 @@ export const landing = {
     search: "Buscar demos",
     storage: "412 MB de 2 GB",
     tracks: [
-      { title: "Voz guia, refrão", project: "Primeiro EP", date: "25 de out.", time: "3:12" } as SampleTrack,
-      { title: "Beat 92 BPM", project: "Primeiro EP", date: "24 de out.", time: "2:48" },
-      { title: "Ponte v3", project: "Primeiro EP", date: "22 de out.", time: "1:05" },
-      { title: "Refrão novo", project: "Verão 2026", date: "19 de out.", time: "2:57" },
-      { title: "Áudio do ensaio", project: "Ensaio aberto", date: "12 de out.", time: "0:48" },
+      { title: "Voz guia, refrão", project: "Primeiro EP", seed: 58903657, date: "25 de out.", time: "3:12" } as SampleTrack,
+      { title: "Beat 92 BPM", project: "Primeiro EP", seed: 58903657, date: "24 de out.", time: "2:48" },
+      { title: "Ponte v3", project: "Primeiro EP", seed: 58903657, date: "22 de out.", time: "1:05" },
+      { title: "Refrão novo", project: "Verão 2026", seed: 1012963206, date: "19 de out.", time: "2:57" },
+      { title: "Áudio do ensaio", project: "Ensaio aberto", seed: 629716487, date: "12 de out.", time: "0:48" },
       { title: "Violão e voz, take 2", date: "3 de out.", time: "4:31" },
     ],
     player: { project: "Primeiro EP", title: "Voz guia, refrão" },
@@ -148,6 +151,7 @@ export const landing = {
     linkActive: "Link ativo",
     shared: {
       album: "Primeiro EP",
+      seed: 58903657,
       summary: "3 faixas, 7:05 no total",
       playAll: "Tocar tudo",
       download: "Baixar",

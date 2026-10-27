@@ -143,3 +143,27 @@ test("duas visitas seguidas, uma do Brasil e uma dos EUA, recebem cada uma a sua
     expect([await lang(path, "BR"), await lang(path, "US"), await lang(path, "BR")], path).toEqual(["pt-BR", "en", "pt-BR"]);
   }
 });
+
+test("o aviso de erro do login acompanha a troca de língua", async ({ browser }) => {
+  const page = await visit(browser, "BR");
+  await page.goto("/entrar?erro=1");
+  await expect(page.getByText(getDictionary("pt").app.login.failed)).toBeVisible();
+  await page.getByRole("button", { name: "English (EN)" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByText(getDictionary("en").app.login.failed)).toBeVisible();
+});
+
+test("sem conexão, tocar no seletor não derruba a página, e depois a troca funciona", async ({ browser }) => {
+  const page = await visit(browser, "BR");
+  await page.goto("/entrar");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toBeVisible();
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "English (EN)" }).click();
+  await page.waitForTimeout(1500);
+  await expect(title).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await page.context().setOffline(false);
+  await page.getByRole("button", { name: "English (EN)" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
