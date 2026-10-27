@@ -4,11 +4,9 @@ import { gsap } from "gsap";
 import { useRef } from "react";
 import { Recorder } from "../../brand/Recorder";
 import { PhoneSharedFragment, ShareControls } from "../Fragments";
-import { LANDING } from "../copy";
+import { useT } from "../../i18n/LocaleProvider";
 import type { SceneOptions } from "../scenes/stage";
 import { useScene } from "../scenes/useScene";
-
-const { link } = LANDING;
 
 // O que o dono deixa ligado em cada estado, e o que o celular de quem recebe mostra.
 const STATES = [
@@ -55,7 +53,12 @@ const SCENE: SceneOptions = {
     q('[data-part="live-side"] > *').forEach((el) =>
       tl.fromTo(el, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: "power2.out", duration: 0.1 }, 0.28),
     );
-    tl.fromTo(q('[data-part="live-phone"] [data-part="phone-progress"]'), { scaleX: 0.15 }, { scaleX: 1, duration: 0.22 }, 0.38);
+    tl.fromTo(
+      q('[data-part="live-phone"] [data-part="phone-progress"]'),
+      { scaleX: 0.15 },
+      { scaleX: 1, duration: 0.22 },
+      0.38,
+    );
 
     const download = '[data-part="live-side"] [data-part="toggle-download"]';
     tl.to(q(`${download} [data-part="toggle-knob"]`), { x: 12, duration: 0.05 }, 0.6);
@@ -70,7 +73,12 @@ const SCENE: SceneOptions = {
     const active = '[data-part="live-side"] [data-part="toggle-active"]';
     tl.to(q(`${active} [data-part="toggle-knob"]`), { x: -12, duration: 0.05 }, 0.82);
     tl.fromTo(q(`${active} [data-part="toggle-on"]`), { opacity: 1 }, { opacity: 0, duration: 0.05 }, 0.82);
-    tl.fromTo(q('[data-part="live-phone"] [data-part="phone-off"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.86);
+    tl.fromTo(
+      q('[data-part="live-phone"] [data-part="phone-off"]'),
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.06 },
+      0.86,
+    );
 
     // Só a opacidade (não a visibility): o leitor de tela lê as três frases. Ela fica nas próprias linhas, como na
     // cena 2, para o texto de baixo contar como apagado, e não coberto.
@@ -99,6 +107,7 @@ const SCENE: SceneOptions = {
 // com os interruptores do dono em cima e o celular de quem recebe embaixo.
 export function LinkScene() {
   const ref = useRef<HTMLElement>(null);
+  const { link, recorderLabel } = useT().landing;
   useScene(ref, SCENE);
   return (
     <section ref={ref} className="scene" data-scene="scene-link" aria-labelledby="link-titulo">
@@ -124,7 +133,7 @@ export function LinkScene() {
         {/* Só com a cena viva: o gravador com o link copiado, a etiqueta que viaja e o celular de quem recebe. */}
         <div data-part="live" aria-hidden>
           <div data-part="live-recorder">
-            <Recorder screen={{ top: "Link copiado", title: "mydemos.app/s/Xk3p", progress: 1 }} lit="share" />
+            <Recorder screen={{ ...link.screen, progress: 1 }} lit="share" label={recorderLabel} />
           </div>
           <div data-part="live-side">
             <ShareControls download={false} active />
@@ -137,7 +146,7 @@ export function LinkScene() {
             data-part="link-chip"
             className="absolute top-0 left-0 rounded-[var(--radius-control)] bg-accent px-3 py-2 text-sm font-medium whitespace-nowrap text-ground"
           >
-            mydemos.app/s/Xk3p
+            {link.screen.title}
           </span>
         </div>
 

@@ -3,11 +3,9 @@
 import { useRef } from "react";
 import { Recorder } from "../../brand/Recorder";
 import { LibraryFragment } from "../Fragments";
-import { LANDING } from "../copy";
+import { useT } from "../../i18n/LocaleProvider";
 import type { SceneOptions } from "../scenes/stage";
 import { useScene } from "../scenes/useScene";
-
-const { library, hero } = LANDING;
 
 // A tela do gravador no desenho de 600x900: x 56–544, y 64–314. O centro dela é a origem da ampliação.
 const SCREEN = { cx: 300, cy: 189, w: 488, h: 250 };
@@ -59,6 +57,7 @@ const SCENE: SceneOptions = {
 // Cena 1, "a tela vira o app". Composição final (sem script, movimento reduzido): o título e a biblioteca real.
 export function LibraryScene() {
   const ref = useRef<HTMLElement>(null);
+  const { library, hero, recorderLabel } = useT().landing;
   useScene(ref, SCENE);
   return (
     <section ref={ref} className="scene" data-scene="scene-library" aria-labelledby="biblioteca-titulo">
@@ -66,7 +65,7 @@ export function LibraryScene() {
         {/* Só aparece com a cena viva: o gravador que a câmera atravessa. */}
         <div data-part="zoom" aria-hidden className="pointer-events-none absolute inset-0 items-center justify-center">
           <div data-move data-part="recorder" className="w-[min(70vw,56svh)] md:w-[min(40vw,70svh)]">
-            <Recorder screen={hero.screens[0]} />
+            <Recorder screen={hero.screens[0]} label={recorderLabel} />
           </div>
         </div>
         {/* A frase fica ao lado do título quando cabe e desce para baixo dele quando não cabe. */}

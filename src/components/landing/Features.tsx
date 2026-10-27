@@ -1,6 +1,8 @@
-import { LANDING } from "./copy";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import type { FeatureId } from "@/lib/i18n/pt/landing";
+import { getT } from "@/lib/i18n/server";
 
-const { features } = LANDING;
+type Specimens = Dictionary["landing"]["features"]["specimens"];
 
 const PUTTY = "#d9d4cb";
 const GROUND = "#141414";
@@ -42,15 +44,15 @@ const WAVE = [
   16,
 ];
 
-function OriginalFile() {
+function OriginalFile({ specimens }: { specimens: Specimens }) {
   return (
     <svg viewBox="0 0 400 250" className={svg} aria-hidden>
       <rect x={16} y={24} width={368} height={202} rx={16} fill={GROUND} />
       <text x={44} y={70} fontSize={20} fontWeight={500} fill="#e9e5dd" className="font-sans">
-        Refrão novo.wav
+        {specimens.file}
       </text>
       <text x={356} y={70} textAnchor="end" fontSize={17} fill="#8f8a82" className="font-sans num">
-        48,2 MB
+        {specimens.size}
       </text>
       {WAVE.map((h, i) => (
         <rect key={i} x={44 + i * 10.4} y={152 - h / 2} width={6} height={h} rx={3} fill={PUTTY} />
@@ -59,7 +61,7 @@ function OriginalFile() {
   );
 }
 
-function Meter() {
+function Meter({ specimens }: { specimens: Specimens }) {
   return (
     <svg viewBox="0 0 200 250" className={svg} aria-hidden>
       <text x={100} y={118} textAnchor="middle" fontSize={46} fill={PUTTY} className="font-display">
@@ -68,7 +70,7 @@ function Meter() {
       <rect x={24} y={146} width={152} height={14} rx={7} fill={GROUND} />
       <rect data-part="meter-fill" x={24} y={146} width={34} height={14} rx={7} fill={AMBER} />
       <text x={24} y={192} fontSize={16} fill={MUTED} className="font-sans num">
-        412 MB usados
+        {specimens.used}
       </text>
     </svg>
   );
@@ -146,7 +148,7 @@ function FormatTags() {
   );
 }
 
-const ART: Record<(typeof features.items)[number]["id"], () => React.ReactElement> = {
+const ART: Record<FeatureId, (props: { specimens: Specimens }) => React.ReactElement> = {
   light: Seal,
   original: OriginalFile,
   space: Meter,
@@ -161,7 +163,8 @@ const FIELDS = ["bg-surface", "bg-putty", "bg-raised"];
 
 // Recursos (blueprint "specimens on colour tiles"): título à esquerda, seis quadros com um objeto cada,
 // nome e fato embaixo de cada quadro, fora dele.
-export function Features() {
+export async function Features() {
+  const { features } = (await getT()).landing;
   return (
     <section aria-labelledby="recursos-titulo" className="px-4 py-28 md:px-8 md:py-40">
       <div className="grid gap-10 xl:grid-cols-12 xl:gap-x-[10px]">
@@ -188,7 +191,7 @@ export function Features() {
                 <div
                   className={`relative overflow-hidden rounded-[var(--radius-card)] ${FIELDS[i % 3]} ${wide ? "aspect-[8/5] md:aspect-auto" : "aspect-[4/5]"}`}
                 >
-                  <Art />
+                  <Art specimens={features.specimens} />
                 </div>
                 <div className="pt-4 pb-8 md:pb-10">
                   <p className="text-body font-medium md:text-lead">{f.name}</p>

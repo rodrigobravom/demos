@@ -129,7 +129,7 @@ export function Recorder({
   spin = false,
   blink = false,
   className = "",
-  label = "Gravador MyDemos",
+  label = "MyDemos",
 }: RecorderProps) {
   // O texto da tela nunca sai dela: corta em 18 caracteres e ainda recorta pelo contorno da tela.
   const clip = `screen-${useId().replace(/:/g, "")}`;

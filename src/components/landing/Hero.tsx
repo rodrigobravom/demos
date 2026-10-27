@@ -2,10 +2,8 @@ import Link from "next/link";
 import { LanguageSwitch } from "../i18n/LanguageSwitch";
 import { Mark, Wordmark } from "../Mark";
 import { buttonStyles } from "../ui/buttonStyles";
-import { LANDING } from "./copy";
+import { getT } from "@/lib/i18n/server";
 import { HeroRecorder } from "./HeroRecorder";
-
-const { hero } = LANDING;
 
 // A chegada da abertura: cada peça sobe e aparece em sequência, tudo assentado antes de 1,2s.
 const arrive = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
@@ -36,11 +34,12 @@ function GhostName({ className }: { className: string }) {
 
 // Abertura: o gravador enorme, inclinado e cortado pela borda, tocando uma demo; o MYDEMOS gigante corre
 // atrás dele e o título fica à esquerda, a meia altura. No celular o gravador ocupa a metade de cima.
-export function Hero() {
+export async function Hero() {
+  const { hero, ui, recorderLabel } = (await getT()).landing;
   return (
     <section aria-labelledby="titulo" className="relative flex min-h-[100svh] flex-col overflow-hidden px-4 md:px-8">
       <header className="relative z-20 flex h-16 items-center justify-between gap-3 md:h-24">
-        <Link href="/" aria-label="MyDemos, página inicial" className="flex min-h-11 items-center">
+        <Link href="/" aria-label={ui.home} className="flex min-h-11 items-center">
           {/* Abaixo de 480px só o símbolo: o nome escrito não cabe junto do seletor de língua, de Entrar e do botão
               (e o MYDEMOS gigante da abertura já está logo abaixo). */}
           <span className="min-[480px]:hidden">
@@ -53,12 +52,12 @@ export function Hero() {
             <Wordmark size={28} />
           </span>
         </Link>
-        <nav aria-label="Topo" className="flex items-center gap-1 md:gap-4">
+        <nav aria-label={ui.topNav} className="flex items-center gap-1 md:gap-4">
           <a
             href="#como-funciona"
             className="hidden min-h-11 items-center px-2 text-base text-nav hover:text-text md:flex"
           >
-            Como funciona
+            {ui.howItWorks}
           </a>
           <LanguageSwitch />
           <Link
@@ -80,7 +79,7 @@ export function Hero() {
           (tela baixa e estreita): não sobra altura acima do texto, então o gravador vai para a direita do título. */}
       <div className="pointer-events-none absolute top-[76px] right-[-8vw] z-[1] w-[min(76vw,calc((100svh-365px)/1.61))] -rotate-[7deg] md:top-[96px] lg:top-[14vh] lg:right-auto lg:left-[54vw] lg:w-[min(44vw,76vh)] max-lg:short:top-[72px] max-lg:short:right-[4vw] max-lg:short:w-[min(28vw,55svh)]">
         <div className="fade-up" style={arrive(120)}>
-          <HeroRecorder screens={hero.screens} />
+          <HeroRecorder screens={hero.screens} label={recorderLabel} />
         </div>
       </div>
 
@@ -96,7 +95,10 @@ export function Hero() {
             {hero.title[1]}
           </span>
         </h1>
-        <p className="fade-up relative z-10 mt-5 max-w-[40ch] text-body lg:mt-8 max-lg:short:max-w-[min(40ch,60vw)]" style={arrive(200)}>
+        <p
+          className="fade-up relative z-10 mt-5 max-w-[40ch] text-body lg:mt-8 max-lg:short:max-w-[min(40ch,60vw)]"
+          style={arrive(200)}
+        >
           {hero.sentence}
         </p>
         {/* A chegada fica no invólucro: no próprio botão, a animação anularia o afundar ao apertar. */}

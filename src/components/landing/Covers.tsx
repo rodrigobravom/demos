@@ -4,13 +4,12 @@ import { useState } from "react";
 import { coverArt, randomCoverSeed } from "@/lib/cover";
 import { buttonStyles } from "../ui/buttonStyles";
 import { AlbumCover } from "../AlbumCover";
-import { LANDING } from "./copy";
-
-const { covers } = LANDING;
+import { useT } from "../i18n/LocaleProvider";
 
 // A coisa viva da página: o visitante escreve o nome do álbum e a capa nasce, com a seção inteira
 // num tom escuro tirado do fundo dela. Embaixo do campo, as capas de outros três projetos.
 export function Covers() {
+  const { covers, ui } = useT().landing;
   const [name, setName] = useState<string>(covers.initial);
   // "Outra arte" sorteia uma semente só na tela (nada é salvo); digitar volta para a arte do nome.
   const [seed, setSeed] = useState<number | null>(null);
@@ -35,7 +34,7 @@ export function Covers() {
         <div className="flex flex-col items-start md:col-span-5 md:self-end xl:col-span-7 xl:row-start-2 xl:self-start">
           <div className="flex w-full max-w-[34rem] gap-2">
             <input
-              aria-label="Nome do álbum"
+              aria-label={ui.albumName}
               value={name}
               maxLength={40}
               onChange={(e) => {
@@ -53,7 +52,11 @@ export function Covers() {
             </button>
           </div>
           {/* A grade da tela Projetos do app, com outros três projetos: um fragmento de interface. */}
-          <ul data-ui aria-label="Outros projetos" className="mt-12 grid w-full max-w-[36rem] grid-cols-3 gap-x-[14px]">
+          <ul
+            data-ui
+            aria-label={ui.otherProjects}
+            className="mt-12 grid w-full max-w-[36rem] grid-cols-3 gap-x-[14px]"
+          >
             {covers.others.map((other, i) => (
               <li
                 key={other.name}

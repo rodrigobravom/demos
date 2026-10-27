@@ -1,7 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
-import { LANDING } from "../../src/components/landing/copy";
+import { getDictionary } from "../../src/lib/i18n/dictionary";
 import { MESSAGES } from "../../src/lib/messages";
 import { expectNoHorizontalScroll } from "../helpers/e2e-actions";
+
+const LANDING = getDictionary("pt").landing;
 
 // Rola até uma fração da cena (0 = começo do palco grudado, 1 = fim). Antes, espera o palco começar: a cena
 // só fica alta depois que as fontes chegam, e uma rolagem medida antes disso cai no lugar errado.
@@ -27,9 +29,9 @@ function shownCount(page: Page, scene: string, part: string) {
         for (let p: Element | null = el; p; p = p.parentElement) opacity *= Number(getComputedStyle(p).opacity);
         return getComputedStyle(el).visibility === "visible" ? opacity : 0;
       };
-      return [...document.querySelectorAll(`[data-scene="${scene}"] [data-part="${part}"] h3 > span:first-child`)].filter(
-        (line) => seen(line) > 0.05,
-      ).length;
+      return [
+        ...document.querySelectorAll(`[data-scene="${scene}"] [data-part="${part}"] h3 > span:first-child`),
+      ].filter((line) => seen(line) > 0.05).length;
     },
     [scene, part] as const,
   );
@@ -71,10 +73,13 @@ test.describe("computador", () => {
     await page.goto("/");
     await expect(page.locator('[data-scene="scene-steps"]')).toHaveClass(/is-live/);
     const onTop = (sel: string) =>
-      page.locator(sel).first().evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-      });
+      page
+        .locator(sel)
+        .first()
+        .evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        });
     await scrollScene(page, "scene-steps", 0.1);
     expect(await onTop("#etapa-0 h3")).toBe(true);
     await scrollScene(page, "scene-steps", 0.6);
@@ -130,9 +135,7 @@ test.describe("computador", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.waitForTimeout(1500);
-    const running = await page.evaluate(
-      () => document.getAnimations().filter((a) => a.playState === "running").length,
-    );
+    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
     expect(running).toBe(0);
     for (const scene of ["scene-library", "scene-steps", "scene-link"])
       await expect(page.locator(`[data-scene="${scene}"]`)).toHaveClass(/is-rest/);

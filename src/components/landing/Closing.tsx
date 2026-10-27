@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { Recorder } from "../brand/Recorder";
 import { buttonStyles } from "../ui/buttonStyles";
-import { LANDING } from "./copy";
+import { getT } from "@/lib/i18n/server";
 import { ScrollTurn } from "./ScrollTurn";
-
-const { closing, footer } = LANDING;
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 
@@ -33,7 +31,8 @@ function SpeakerCloseUp() {
 
 // Final (blueprint "the object returns"): o gravador volta de outro ângulo, cortado pela borda esquerda e de
 // baixo, com a chamada pequena à direita.
-export function Closing() {
+export async function Closing() {
+  const { closing, recorderLabel } = (await getT()).landing;
   return (
     <section
       aria-labelledby="comece-titulo"
@@ -47,9 +46,10 @@ export function Closing() {
         >
           <ScrollTurn>
             <Recorder
+              label={recorderLabel}
               screen={{
-                top: "Primeiro EP",
-                title: "Voz guia, refrão",
+                top: closing.screen.top,
+                title: closing.screen.title,
                 progress: 0.42,
                 left: "1:21",
                 right: "3:12",
@@ -78,12 +78,13 @@ export function Closing() {
 
 // Rodapé ("name across the last photograph"): o close do gravador em tela cheia, links no topo e o MYDEMOS
 // ocupando a largura embaixo.
-export function Footer() {
+export async function Footer() {
+  const { footer, ui } = (await getT()).landing;
   return (
     <footer className="relative flex min-h-[88svh] flex-col overflow-hidden text-ground md:min-h-[100svh]">
       <SpeakerCloseUp />
       <div className="relative flex flex-col gap-4 px-4 pt-6 md:flex-row md:items-start md:justify-between md:px-8 md:pt-8">
-        <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 md:gap-x-6">
+        <nav aria-label={ui.footerNav} className="flex flex-wrap gap-x-5 md:gap-x-6">
           {footer.links.map((l) => (
             <Link
               key={l.href}

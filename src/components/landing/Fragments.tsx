@@ -1,48 +1,11 @@
-import { MESSAGES } from "@/lib/messages";
+"use client";
+
 import { AlbumCover } from "../AlbumCover";
+import { useT } from "../i18n/LocaleProvider";
 import { Mark, Wordmark } from "../Mark";
 
 // Pedaços da interface real do MyDemos, com conteúdo de exemplo, para a página inicial.
 // data-ui marca cada um como interface (a taste-skill aceita bordas e linhas dentro deles).
-
-const SAMPLE_TRACKS = [
-  {
-    title: "Voz guia, refrão",
-    project: "Primeiro EP",
-    date: "25 de out.",
-    time: "3:12",
-  },
-  {
-    title: "Beat 92 BPM",
-    project: "Primeiro EP",
-    date: "24 de out.",
-    time: "2:48",
-  },
-  {
-    title: "Ponte v3",
-    project: "Primeiro EP",
-    date: "22 de out.",
-    time: "1:05",
-  },
-  {
-    title: "Refrão novo",
-    project: "Verão 2026",
-    date: "19 de out.",
-    time: "2:57",
-  },
-  {
-    title: "Áudio do ensaio",
-    project: "Ensaio aberto",
-    date: "12 de out.",
-    time: "0:48",
-  },
-  {
-    title: "Violão e voz, take 2",
-    project: null,
-    date: "3 de out.",
-    time: "4:31",
-  },
-];
 
 function PlayingMark() {
   return (
@@ -54,11 +17,10 @@ function PlayingMark() {
   );
 }
 
-const NAV = ["Biblioteca", "Projetos", "Conta"];
-
 // A biblioteca como o app mostra: no computador com a barra lateral, no celular com o topo.
 // Seis demos, busca, medidor de espaço e o player com cara de gravador.
 export function LibraryFragment({ className = "" }: { className?: string }) {
+  const f = useT().landing.fragments;
   return (
     <div
       data-ui
@@ -68,7 +30,7 @@ export function LibraryFragment({ className = "" }: { className?: string }) {
         <span className="mb-7 px-3">
           <Wordmark size={24} />
         </span>
-        {NAV.map((label, i) => (
+        {f.nav.map((label, i) => (
           <span
             key={label}
             className={`flex h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium ${i === 0 ? "bg-surface text-text" : "text-nav"}`}
@@ -86,27 +48,27 @@ export function LibraryFragment({ className = "" }: { className?: string }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-display text-[22px] leading-tight tracking-[-0.03em] uppercase md:text-[28px]">
-                Biblioteca
+                {f.library}
               </p>
-              <p className="num mt-1 text-sm text-muted">6 demos</p>
+              <p className="num mt-1 text-sm text-muted">{f.demos}</p>
             </div>
             <span className="inline-flex min-h-10 items-center rounded-[var(--radius-control)] bg-putty px-5 text-sm font-medium text-ground">
-              + Enviar
+              {f.upload}
             </span>
           </div>
           <div className="grid gap-[14px] md:grid-cols-[1fr_200px] md:items-center">
             <span className="flex min-h-10 items-center rounded-[var(--radius-control)] border-2 border-control px-4 text-sm text-faint">
-              Buscar demos
+              {f.search}
             </span>
             <div className="flex flex-col gap-2">
               <div className="h-1.5 overflow-hidden rounded-full bg-raised">
                 <div className="h-full w-[21%] bg-accent" />
               </div>
-              <p className="num text-xs text-muted">412 MB de 2 GB</p>
+              <p className="num text-xs text-muted">{f.storage}</p>
             </div>
           </div>
           <ul className="overflow-hidden rounded-[var(--radius-card)] bg-surface">
-            {SAMPLE_TRACKS.map((t, i) => (
+            {f.tracks.map((t, i) => (
               <li
                 key={t.title}
                 className="flex min-h-[64px] items-center gap-3 border-b border-rule px-4 py-2 last:border-b-0"
@@ -139,13 +101,14 @@ export function LibraryFragment({ className = "" }: { className?: string }) {
 
 // O player do app: faixa cor de massa, tela grafite com a barra âmbar e as teclas redondas.
 function PlayerStrip() {
+  const { player } = useT().landing.fragments;
   return (
     <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 rounded-[18px] bg-putty p-2 md:inset-x-4 md:bottom-4">
       <div className="min-w-0 flex-1 rounded-[10px] bg-ground px-3 pt-2 pb-2.5">
         <div className="flex items-baseline justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-faint">Primeiro EP</p>
-            <p className="truncate text-sm font-medium">Voz guia, refrão</p>
+            <p className="truncate text-xs text-faint">{player.project}</p>
+            <p className="truncate text-sm font-medium">{player.title}</p>
           </div>
           <p className="num shrink-0 text-xs text-faint">1:21 / 3:12</p>
         </div>
@@ -191,30 +154,28 @@ function Toggle({ label, on, part }: { label: string; on: boolean; part: string 
 
 // O que o dono controla no diálogo de compartilhar: os dois interruptores.
 export function ShareControls({ download, active }: { download: boolean; active: boolean }) {
+  const f = useT().landing.fragments;
   return (
     <div data-ui className="rounded-[var(--radius-card)] bg-surface px-4 py-2 text-text">
-      <Toggle label="Permitir download" on={download} part="toggle-download" />
-      <Toggle label="Link ativo" on={active} part="toggle-active" />
+      <Toggle label={f.allowDownload} on={download} part="toggle-download" />
+      <Toggle label={f.linkActive} on={active} part="toggle-active" />
     </div>
   );
 }
 
-const SHARED_TRACKS = [
-  { title: "Voz guia, refrão", time: "3:12" },
-  { title: "Beat 92 BPM", time: "2:48" },
-  { title: "Ponte v3", time: "1:05" },
-];
-
 const notch = <span className="mx-auto mb-4 h-1.5 w-14 shrink-0 rounded-full bg-raised" />;
 
-const unavailable = (
-  <div className="flex flex-1 flex-col items-start justify-center gap-4 pb-10">
-    <Mark size={36} />
-    <p className="font-display text-[clamp(13px,9.5cqi,18px)] leading-[1.06] tracking-[-0.03em] uppercase">
-      {MESSAGES.linkUnavailable}
-    </p>
-  </div>
-);
+function Unavailable() {
+  const { shared } = useT().landing.fragments;
+  return (
+    <div className="flex flex-1 flex-col items-start justify-center gap-4 pb-10">
+      <Mark size={36} />
+      <p className="font-display text-[clamp(13px,9.5cqi,18px)] leading-[1.06] tracking-[-0.03em] uppercase">
+        {shared.unavailable}
+      </p>
+    </div>
+  );
+}
 
 // O celular de quem recebe o link, com a página pública do álbum.
 // download: o dono ligou "Permitir download". off: o dono desligou o link.
@@ -228,36 +189,37 @@ export function PhoneSharedFragment({
   off?: boolean;
   live?: boolean;
 }) {
+  const { shared } = useT().landing.fragments;
   return (
     <div data-ui className="w-full rounded-[34px] bg-putty p-2.5">
       {/* Os títulos da tela seguem a largura dela (cqi): o mesmo celular serve de 130px a 300px. */}
       <div className="relative flex aspect-[9/17] flex-col overflow-hidden rounded-[26px] bg-ground px-4 pt-5 text-left text-text [container-type:inline-size]">
         {notch}
         {off && !live ? (
-          unavailable
+          <Unavailable />
         ) : (
           <>
-            <AlbumCover name="Primeiro EP" className="w-[62%] shrink-0" />
+            <AlbumCover name={shared.album} className="w-[62%] shrink-0" />
             <p className="mt-4 font-display text-[clamp(13px,8cqi,18px)] leading-none tracking-[-0.03em] uppercase">
-              Primeiro EP
+              {shared.album}
             </p>
-            <p className="mt-1.5 text-xs text-muted">3 faixas, 7:05 no total</p>
+            <p className="mt-1.5 text-xs text-muted">{shared.summary}</p>
             <div className="mt-3 flex gap-2">
               <span className="inline-flex min-h-9 items-center rounded-[10px] bg-putty px-3 text-xs font-medium text-ground">
-                Tocar tudo
+                {shared.playAll}
               </span>
               {(download || live) && (
                 <span
                   data-part="phone-download"
                   className="inline-flex min-h-9 items-center rounded-[10px] bg-raised px-3 text-xs font-medium"
                 >
-                  Baixar
+                  {shared.download}
                 </span>
               )}
             </div>
             {/* Num celular desenhado pequeno, quem encolhe é a lista (a capa e o player ficam inteiros). */}
             <ol className="mt-3 min-h-0 overflow-hidden rounded-[12px] bg-surface">
-              {SHARED_TRACKS.map((t, i) => (
+              {shared.tracks.map((t, i) => (
                 <li key={t.title} className="flex items-center gap-2 border-b border-rule px-3 py-2 last:border-b-0">
                   <span className="num w-3 text-right text-xs text-faint">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate text-xs font-medium">{t.title}</span>
@@ -267,7 +229,7 @@ export function PhoneSharedFragment({
             </ol>
             <div className="mt-auto mb-4 shrink-0 rounded-[12px] bg-putty p-1.5">
               <div className="rounded-[8px] bg-ground px-2.5 py-1.5">
-                <p className="truncate text-xs font-medium">Voz guia, refrão</p>
+                <p className="truncate text-xs font-medium">{shared.tracks[0].title}</p>
                 <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised">
                   <div data-part="phone-progress" className="h-full w-[42%] origin-left bg-accent" />
                 </div>
@@ -278,7 +240,7 @@ export function PhoneSharedFragment({
         {live && (
           <div data-part="phone-off" className="absolute inset-0 flex flex-col bg-ground px-4 pt-5">
             {notch}
-            {unavailable}
+            <Unavailable />
           </div>
         )}
       </div>

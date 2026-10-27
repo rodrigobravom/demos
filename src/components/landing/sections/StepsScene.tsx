@@ -4,12 +4,13 @@ import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { Recorder } from "../../brand/Recorder";
 import { buttonStyles } from "../../ui/buttonStyles";
-import { LANDING } from "../copy";
+import { fill } from "@/lib/i18n/fill";
+import { useT } from "../../i18n/LocaleProvider";
 import type { SceneOptions } from "../scenes/stage";
 import { useScene } from "../scenes/useScene";
 
-const { steps } = LANDING;
-const BEATS = steps.items.length;
+// Uma batida por etapa: são quatro nas duas línguas (o teste do dicionário garante a mesma forma).
+const BEATS = 4;
 
 // Uma batida por etapa. A timeline cruza os textos nas viradas e gira os carretéis do gravador da cena 720°;
 // a tela e a tecla acesa trocam pelo React, que lê o data-beat do palco.
@@ -43,7 +44,11 @@ const SCENE: SceneOptions = {
         tl.set(step, { zIndex: 0 }, (i + 1) / BEATS);
       }
     });
-    tl.to(q('[data-part="live-recorder"] [data-part="reel"]'), { rotation: 720, transformOrigin: "50% 50%", duration: 1 }, 0);
+    tl.to(
+      q('[data-part="live-recorder"] [data-part="reel"]'),
+      { rotation: 720, transformOrigin: "50% 50%", duration: 1 },
+      0,
+    );
   },
 };
 
@@ -52,6 +57,7 @@ const SCENE: SceneOptions = {
 // gravador. Os nomes das etapas são atalhos: rolam até o meio da batida (ou até a etapa, na composição final).
 export function StepsScene() {
   const ref = useRef<HTMLElement>(null);
+  const { steps, ui, recorderLabel } = useT().landing;
   const [beat, setBeat] = useState(0);
   useScene(ref, SCENE);
 
@@ -91,7 +97,7 @@ export function StepsScene() {
           <h2 id="como-funciona-titulo" className="font-display text-head tracking-[-0.03em] uppercase">
             {steps.title}
           </h2>
-          <div role="group" aria-label="Etapas" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={ui.stepsGroup} className="flex flex-wrap gap-2">
             {steps.items.map((s, i) => (
               <button
                 key={s.name}
@@ -110,7 +116,7 @@ export function StepsScene() {
         <div data-part="live" className="mt-14 md:mt-20">
           {/* Só com a cena viva: o gravador que mostra a etapa da vez. */}
           <div data-part="live-recorder" aria-hidden>
-            <Recorder screen={active.screen} lit={active.lit} />
+            <Recorder screen={active.screen} lit={active.lit} label={recorderLabel} />
           </div>
           <ol className="flex flex-col gap-20 md:gap-32">
             {steps.items.map((s, i) => (
@@ -124,7 +130,7 @@ export function StepsScene() {
                   data-part="recorder"
                   className={`w-[58vw] max-w-[300px] lg:col-span-5 lg:w-auto lg:max-w-[420px] lg:justify-self-center ${i % 2 ? "justify-self-end" : ""}`}
                 >
-                  <Recorder screen={s.screen} lit={s.lit} label={`Gravador na etapa ${s.name}`} />
+                  <Recorder screen={s.screen} lit={s.lit} label={fill(ui.stepRecorder, { step: s.name })} />
                 </div>
                 <div data-move data-part="step-text" className="lg:col-span-7 lg:col-start-6">
                   <h3 className="font-display text-head tracking-[-0.03em] uppercase">
