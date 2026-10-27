@@ -1,25 +1,58 @@
 import { expect, test } from "@playwright/test";
+import { expectNoHorizontalScroll } from "../helpers/e2e-actions";
 
-test("página inicial em tema escuro, sem scroll horizontal no celular", async ({ page }) => {
+test("primeira tela: título, botão e fundo grafite", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Suas\s*demos\./);
-  await expect(page.getByRole("link", { name: "Entrar", exact: true })).toHaveAttribute("href", "/entrar");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Guarde e mande\s*suas demos/);
   await expect(page.getByRole("link", { name: "Começar grátis" }).first()).toHaveAttribute("href", "/entrar");
-  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe("rgb(20, 20, 20)");
-  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(scrollWidth).toBeLessThanOrEqual(375);
+  await expect(page.getByRole("link", { name: "Entrar", exact: true })).toHaveAttribute("href", "/entrar");
+  await expect(page.getByRole("img", { name: "Gravador MyDemos" }).first()).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(20, 20, 20)");
+  await expectNoHorizontalScroll(page);
 });
 
-test("a capa muda conforme o nome digitado", async ({ page }) => {
+test("título em Unbounded 800 e botões cor de massa", async ({ page }) => {
   await page.goto("/");
-  const input = page.getByLabel("Nome do álbum");
-  await input.fill("Verão de 2026");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-weight", "800");
+  for (const button of await page.getByRole("link", { name: "Começar grátis" }).all())
+    await expect(button).toHaveCSS("background-color", "rgb(217, 212, 203)");
+  // A chamada da abertura é a tecla grande: texto de 16px, não o de 14px dos botões das telas.
+  await expect(page.getByRole("link", { name: "Começar grátis" }).nth(1)).toHaveCSS("font-size", "16px");
+});
+
+for (const [w, h] of [
+  [1280, 720],
+  [1920, 1080],
+]) {
+  test(`título e botão inteiros na primeira tela em ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: "Começar grátis" }).nth(1)).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("a capa muda conforme o nome digitado, até 40 caracteres", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Nome do álbum").fill("Verão de 2026");
   await expect(page.getByRole("img", { name: "Capa de Verão de 2026" })).toBeVisible();
+  await page.getByLabel("Nome do álbum").fill("X".repeat(60));
+  await expect(page.getByLabel("Nome do álbum")).toHaveValue("X".repeat(40));
+  await expectNoHorizontalScroll(page);
 });
 
-test("a régua de etapas troca a frase", async ({ page }) => {
+test("sem JavaScript, todas as seções aparecem", async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: "Compartilhar", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /Por fim, mande/ })).toBeVisible();
+  for (const name of [
+    /Tudo que você grava/,
+    /Primeiro, envie/,
+    /Por fim, mande/,
+    /Cada projeto/,
+    /Quem recebe/,
+    /O download/,
+    /O que vem/,
+    /Comece pela/,
+  ])
+    await expect(page.getByRole("heading", { name })).toBeVisible();
 });

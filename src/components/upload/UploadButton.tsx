@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { buttonStyles } from "../ui/Modal";
+import { buttonStyles } from "../ui/buttonStyles";
 
 export const AUDIO_ACCEPT = ".mp3,.wav,.m4a,.aac,.flac,.aif,.aiff,.ogg,.opus,audio/*";
 

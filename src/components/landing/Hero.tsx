@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { Recorder } from "../brand/Recorder";
+import { Wordmark } from "../Mark";
+import { buttonStyles } from "../ui/buttonStyles";
+import { LANDING } from "./copy";
+
+const { hero } = LANDING;
+
+// O MYDEMOS gigante em tom de painel, quase da cor do chão: só a forma das letras aparece atrás do gravador.
+// É desenho, não texto (o nome já está no logo e no título da página): textLength fixa a largura em 6,8em.
+function GhostName({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 680 80"
+      aria-hidden
+      className={`pointer-events-none absolute z-0 h-auto select-none ${className}`}
+    >
+      <text
+        x={0}
+        y={78}
+        fontSize={100}
+        textLength={680}
+        lengthAdjust="spacingAndGlyphs"
+        fill="var(--color-surface)"
+        className="font-display"
+      >
+        MYDEMOS
+      </text>
+    </svg>
+  );
+}
+
+// Abertura: o gravador enorme, inclinado e cortado pela borda, tocando uma demo; o MYDEMOS gigante corre
+// atrás dele e o título fica à esquerda, a meia altura. No celular o gravador ocupa a metade de cima.
+export function Hero() {
+  return (
+    <section aria-labelledby="titulo" className="relative flex min-h-[100svh] flex-col overflow-hidden px-4 md:px-8">
+      <header className="relative z-20 flex h-16 items-center justify-between gap-3 md:h-24">
+        <Link href="/" aria-label="MyDemos, página inicial" className="flex min-h-11 items-center">
+          <span className="md:hidden">
+            <Wordmark size={22} />
+          </span>
+          <span className="hidden md:inline">
+            <Wordmark size={28} />
+          </span>
+        </Link>
+        <nav aria-label="Topo" className="flex items-center gap-1 md:gap-4">
+          <a
+            href="#como-funciona"
+            className="hidden min-h-11 items-center px-2 text-base text-nav hover:text-text md:flex"
+          >
+            Como funciona
+          </a>
+          <Link
+            href="/entrar"
+            className="hidden min-h-11 items-center px-2 text-base text-nav hover:text-text min-[360px]:flex"
+          >
+            {hero.login}
+          </Link>
+          <Link href="/entrar" className={`${buttonStyles.primary} md:text-base`}>
+            {hero.action}
+          </Link>
+        </nav>
+      </header>
+
+      <GhostName className="bottom-[-1.6vw] left-8 hidden w-[112vw] max-w-none lg:block" />
+
+      {/* Celular e tablet: a largura vem da altura que sobra acima do texto (cerca de 365px), para o gravador nunca
+          cobrir o título. Computador: o gravador na metade direita, cortado pela borda de baixo. */}
+      <div className="pointer-events-none absolute top-[76px] right-[-8vw] z-[1] w-[min(76vw,calc((100svh-365px)/1.61))] -rotate-[7deg] md:top-[96px] lg:top-[14vh] lg:right-auto lg:left-[54vw] lg:w-[min(44vw,76vh)]">
+        <Recorder screen={hero.screens[0]} />
+      </div>
+
+      {/* Sem z-index aqui: o MYDEMOS do celular fica atrás do gravador e o texto na frente. */}
+      <div className="relative mt-auto flex flex-col items-start pb-10 lg:my-auto lg:pb-[6vh]">
+        <GhostName className="bottom-full left-0 mb-[-2.2vw] w-[129vw] max-w-none lg:hidden" />
+        <h1
+          id="titulo"
+          className="relative z-10 font-display text-[7.8vw] leading-[1.02] tracking-[-0.03em] uppercase lg:text-[clamp(2.5rem,3.9vw,3.75rem)]"
+        >
+          <span className="block">{hero.title[0]}</span>
+          <span className="block">{hero.title[1]}</span>
+        </h1>
+        <p className="relative z-10 mt-5 max-w-[40ch] text-body lg:mt-8">{hero.sentence}</p>
+        <Link href="/entrar" className={`${buttonStyles.cta} relative z-10 mt-7 lg:mt-9`}>
+          {hero.action}
+        </Link>
+      </div>
+    </section>
+  );
+}

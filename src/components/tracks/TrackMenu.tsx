@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { api, errorMessage, notifyLibraryChanged } from "@/lib/client/api";
 import type { ProjectDTO, TrackDTO } from "@/lib/types";
-import { buttonStyles, Modal } from "../ui/Modal";
+import { Modal } from "../ui/Modal";
+import { buttonStyles } from "../ui/buttonStyles";
 import { useToast } from "../ui/Toast";
 
 type View = "menu" | "rename" | "move" | "delete";

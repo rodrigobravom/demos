@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StorageBar } from "@/components/StorageBar";
-import { buttonStyles, Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useToast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/client/api";
 import { browserClient } from "@/lib/supabase/browser";

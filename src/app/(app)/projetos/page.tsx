@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AlbumCover } from "@/components/AlbumCover";
-import { buttonStyles, Modal } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { useToast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/client/api";
 import type { ProjectDTO } from "@/lib/types";

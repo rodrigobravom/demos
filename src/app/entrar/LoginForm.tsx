@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { buttonStyles } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { browserClient } from "@/lib/supabase/browser";
 
 export function LoginForm() {

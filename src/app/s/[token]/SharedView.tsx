@@ -8,7 +8,7 @@ import { PlayerProvider, usePlayer, type PlayableTrack } from "@/components/play
 import { api } from "@/lib/client/api";
 import { formatDuration } from "@/lib/format";
 import { MESSAGES } from "@/lib/messages";
-import { buttonStyles } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 
 type SharedTrack = { id: string; title: string; durationSeconds: number | null };
 type SharedViewProps = {
@@ -51,7 +51,7 @@ function Album({ token, kind, title, allowDownload, tracks }: SharedViewProps) {
             <button
               type="button"
               onClick={() => player.playQueue(playable, 0)}
-              className={`${buttonStyles.primary} min-h-12 px-7 text-base md:min-h-12`}
+              className={buttonStyles.cta}
             >
               Tocar tudo
             </button>

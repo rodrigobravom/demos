@@ -1,7 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
+// A página não pode ser mais larga que a janela (vale para qualquer largura de tela).
 export async function expectNoHorizontalScroll(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  const { scroll, width } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: window.innerWidth,
+  }));
+  expect(scroll).toBeLessThanOrEqual(width);
 }
 
 export async function chooseFile(page: Page, file: string) {

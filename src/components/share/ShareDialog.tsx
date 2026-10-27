@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/client/api";
 import type { ShareLinkDTO } from "@/lib/types";
-import { buttonStyles, Modal } from "../ui/Modal";
+import { Modal } from "../ui/Modal";
+import { buttonStyles } from "../ui/buttonStyles";
 import { useToast } from "../ui/Toast";
 
 export type ShareTarget = { trackId: string } | { projectId: string };

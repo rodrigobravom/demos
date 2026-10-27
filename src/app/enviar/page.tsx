@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { buttonStyles } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 import { ToastProvider } from "@/components/ui/Toast";
 import { useUploader } from "@/components/upload/useUploader";
 import { api, ApiError } from "@/lib/client/api";

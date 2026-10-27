@@ -1,0 +1,55 @@
+"use client";
+
+import { useState } from "react";
+import { coverArt } from "@/lib/cover";
+import { AlbumCover } from "../AlbumCover";
+import { LANDING } from "./copy";
+
+const { covers } = LANDING;
+
+// A coisa viva da página: o visitante escreve o nome do álbum e a capa nasce, com o campo inteiro
+// no tom escuro dela. Embaixo do campo, as capas de outros três projetos.
+export function Covers() {
+  const [name, setName] = useState<string>(covers.initial);
+  const shown = name.trim() || covers.initial;
+
+  return (
+    <section
+      aria-labelledby="capas-titulo"
+      className="overflow-hidden px-4 py-24 transition-colors duration-500 md:px-8 md:py-32"
+      style={{ background: `hsl(${coverArt(shown).hue} 30% 9%)` }}
+    >
+      {/* Computador largo: texto, campo e capas pequenas à esquerda, a capa grande à direita ocupando as duas linhas.
+          Tablet: o título em cima; embaixo, o campo e as capas pequenas ao lado da capa grande. */}
+      <div className="grid gap-x-8 gap-y-10 md:grid-cols-12 xl:items-center">
+        <div className="md:col-span-12 xl:col-span-7 xl:row-start-1 xl:self-end">
+          <h2 id="capas-titulo" className="font-display text-head tracking-[-0.03em] uppercase">
+            <span className="block">{covers.title[0]}</span>
+            <span className="block">{covers.title[1]}</span>
+          </h2>
+          <p className="mt-6 max-w-[36ch] text-body">{covers.sentence}</p>
+        </div>
+        <div className="flex flex-col items-start md:col-span-5 md:self-end xl:col-span-7 xl:row-start-2 xl:self-start">
+          <input
+            aria-label="Nome do álbum"
+            value={name}
+            maxLength={40}
+            onChange={(e) => setName(e.target.value)}
+            className="min-h-12 w-full max-w-[26rem] rounded-[var(--radius-control)] border-2 border-text/35 bg-transparent px-4 text-base text-text outline-none focus:border-text"
+          />
+          <ul aria-label="Outros projetos" className="mt-12 grid w-full max-w-[26rem] grid-cols-3 gap-3">
+            {covers.others.map((other) => (
+              <li key={other}>
+                <AlbumCover name={other} showName={false} />
+                <p className="mt-2 truncate text-small text-muted">{other}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex justify-end md:col-span-7 xl:col-span-5 xl:col-start-8 xl:row-span-2 xl:row-start-1">
+          <AlbumCover name={shown} className="w-full xl:max-w-[min(100%,76svh)]" />
+        </div>
+      </div>
+    </section>
+  );
+}

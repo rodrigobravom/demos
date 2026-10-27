@@ -10,7 +10,7 @@ import { TrackList } from "@/components/tracks/TrackList";
 import { useTracks } from "@/components/tracks/useTracks";
 import { UploadButton } from "@/components/upload/UploadButton";
 import { useUploader } from "@/components/upload/useUploader";
-import { buttonStyles } from "@/components/ui/Modal";
+import { buttonStyles } from "@/components/ui/buttonStyles";
 
 export default function BibliotecaPage() {
   const [search, setSearch] = useState("");

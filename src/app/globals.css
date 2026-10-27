@@ -32,9 +32,24 @@
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
 
+  /* Os passos de tamanho da página inicial (o display, por vw, fica em cada uso). A Unbounded 800 é larga
+     ("Tudo que você grava" mede 14,5em): o head desce a 22px e o lead a 19px no celular para cada título
+     caber em duas linhas a partir de 360px, e o head para em 56px. */
+  --text-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --text-small--line-height: 1.4;
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-body--line-height: 1.5;
+  --text-lead: clamp(1.1875rem, 1.05rem + 0.75vw, 1.625rem);
+  --text-lead--line-height: 1.2;
+  --text-head: clamp(1.375rem, 0.3rem + 4.6vw, 3.5rem);
+  --text-head--line-height: 1.02;
+
   --radius-card: 16px;
   --radius-art: 4px;
   --radius-control: 12px;
+
+  /* 1440px: largura em que os três estados do link cabem lado a lado. Nomeado no tema para ordenar depois de xl. */
+  --breakpoint-wide: 90rem;
 
   --font-sans: var(--font-onest), system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-onest), system-ui, sans-serif;
@@ -64,6 +79,14 @@ body {
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* A Unbounded só entra no peso 800 (logo, títulos, iniciais das capas). Na camada base, para que um
+   utilitário de peso no mesmo elemento ainda possa mudar. */
+@layer base {
+  .font-display {
+    font-weight: 800;
+  }
 }
 
 /* Botões afundam ao apertar, como tecla de aparelho. */
